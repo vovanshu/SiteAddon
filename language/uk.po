@@ -1,0 +1,349 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-03 15:43+0300\n"
+"PO-Revision-Date: 2026-06-03 15:51+0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: view/crawlers-optimizer/admin/browses/add.phtml:16
+msgid "New role"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/add.phtml:16
+#: view/crawlers-optimizer/admin/browses/edit.phtml:26
+#: view/crawlers-optimizer/admin/browses/edit.phtml:29
+#: view/crawlers-optimizer/admin/browses/import.phtml:17
+#: view/crawlers-optimizer/admin/browses/show.phtml:16
+#: view/crawlers-optimizer/admin/import/browse.phtml:18
+#: view/crawlers-optimizer/admin/import/config.phtml:16
+#: view/crawlers-optimizer/admin/import/import.phtml:17
+#: view/crawlers-optimizer/admin/import/prepare.phtml:16
+msgid "Roles"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/batch-delete-confirm.phtml:12
+#: view/crawlers-optimizer/admin/browses/delete-confirm.phtml:7
+msgid "Delete roles"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/batch-delete-confirm.phtml:13
+#: view/crawlers-optimizer/admin/browses/delete-confirm.phtml:8
+msgid "Are you sure you would like to delete the selected roles?"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/browse.phtml:33
+msgid "Browses"
+msgstr "Перегляди"
+
+#: view/crawlers-optimizer/admin/browses/browse.phtml:66
+msgid "There are no browses."
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/browse.phtml:99
+#: view/crawlers-optimizer/admin/browses/browse.phtml:100
+msgid "Edit name"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/edit.phtml:21
+msgid "Permissions"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/edit.phtml:22
+msgid "No display values"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/edit.phtml:23
+msgid "Hide properties in item form"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/edit.phtml:26
+msgid "Edit role"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/import.phtml:14
+#: view/crawlers-optimizer/admin/import/browse.phtml:15
+#: view/crawlers-optimizer/admin/import/config.phtml:11
+#: view/crawlers-optimizer/admin/import/import.phtml:11
+#: view/crawlers-optimizer/admin/import/prepare.phtml:11
+#: view/crawlers-optimizer/admin/settings/edit.phtml:26
+msgid "Roles Manager"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/import.phtml:25
+#: view/crawlers-optimizer/admin/import/browse.phtml:26
+msgid "Files for importing no found."
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/import.phtml:33
+#: view/crawlers-optimizer/admin/import/browse.phtml:34
+#: view/crawlers-optimizer/admin/settings/backups.phtml:33
+msgid "Actions"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/show-details.phtml:25
+msgid "Count"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/show.phtml:21
+msgid "Back to role list"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/browses/show.phtml:34
+msgid "Internal id"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/browse.phtml:54
+#: view/crawlers-optimizer/admin/import/undo-confirm.phtml:6
+msgid "Undo import"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/config.phtml:11
+msgid "Config for import"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/delete-confirm.phtml:6
+msgid "Delete file"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/delete-confirm.phtml:7
+#: view/crawlers-optimizer/admin/settings/delete-confirm.phtml:7
+#, php-format
+msgid "Are you sure you would like to delete the file %s?"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/prepare.phtml:11
+msgid "Prepare for import"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/undo-confirm.phtml:7
+#, php-format
+msgid "Are you sure you would like to undo import entries from the file %s?"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/import/upload.phtml:6
+msgid "Upload new file"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/backuping.phtml:14
+msgid "Backup"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/backuping.phtml:14
+#: view/crawlers-optimizer/admin/settings/backups.phtml:15
+#: view/crawlers-optimizer/admin/settings/restore.phtml:14
+msgid "Crawlers Optimizer"
+msgstr "Оптимізатор сканерів"
+
+#: view/crawlers-optimizer/admin/settings/backuping.phtml:18
+#: view/crawlers-optimizer/admin/settings/backups.phtml:15
+#: view/crawlers-optimizer/admin/settings/edit.phtml:15
+#: view/crawlers-optimizer/admin/settings/restore.phtml:14
+#: view/crawlers-optimizer/admin/settings/restore.phtml:18
+msgid "Backups"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/backups.phtml:19
+msgid "Backuping"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/backups.phtml:25
+msgid "Backups file no found."
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/delete-confirm.phtml:6
+msgid "Delete backup"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/details.phtml:5
+msgid "Details backup"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/details.phtml:6
+#, php-format
+msgid "File %s backup content"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/edit.phtml:18
+msgid "Update Doctrine"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/edit.phtml:21
+msgid "Update Locale template"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/edit.phtml:32
+msgid "Maintenance"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:6
+msgid "Restore backup"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:7
+#, php-format
+msgid "Are you sure you would like to restore data from file %s?"
+msgstr ""
+
+#: src/Site/Navigation/Link/CrawlerBrowse.php:11
+msgid "Crawler Browse"
+msgstr ""
+
+#: src/Controller/Site/BrowseController.php:226
+msgid "/values"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:31
+msgid "Update Doctrine Module add to Jobs."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:36
+msgid "Update Doctrine Module not allowed."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:53
+msgid "Update Locale template add to Jobs."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:58
+msgid "Update Locale template not allowed."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:75
+msgid "Enable"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:94
+msgid "Settings save successfully."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:144
+msgid "Restore successfully."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:147
+msgid "Restore failed!"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:150
+msgid "Restore failed - file no found!"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:182
+msgid "File backup successfully deleted."
+msgstr ""
+
+#: src/TraitModule.php:114 src/TraitModule.php:399
+msgid "This module requires the module \"{module}\"."
+msgstr ""
+
+#: src/TraitModule.php:119
+msgid "This module requires modules \"{modules}\"."
+msgstr ""
+
+#: src/TraitModule.php:129
+msgid ""
+"This module cannot install its tables, because they exist already. Try to "
+"remove them first."
+msgstr ""
+
+#: src/TraitModule.php:307
+msgid "The module removed tables \"{tables}\" from a previous broken install."
+msgstr ""
+
+#: src/TraitModule.php:394
+msgid ""
+"This module requires the module \"{module}\", version {version} or above."
+msgstr ""
+
+#: src/TraitModule.php:507
+msgid ""
+"The module \"{module}\" was automatically deactivated because the "
+"dependencies are unavailable."
+msgstr ""
+
+#: src/TraitModule.php:526
+msgid "The directory \"{path}\" is not writeable."
+msgstr ""
+
+#: src/TraitModule.php:537
+msgid "The directory \"{path}\" is not writeable: {error}."
+msgstr ""
+
+#: src/Form/SiteSettingsFieldset.php:22
+msgid "Crawlers Optimizer enable"
+msgstr ""
+
+#: src/Form/SiteSettingsFieldset.php:37
+msgid "Crawlers Optimizer template path"
+msgstr ""
+
+#: src/Form/SchemaForm.php:54
+msgid "Select roles…"
+msgstr ""
+
+#: src/Form/SchemaForm.php:75 src/Form/BrowseForm.php:69
+msgid "Select this if you want contract to be active."
+msgstr ""
+
+#: src/Form/SchemaForm.php:105
+msgid "Content"
+msgstr ""
+
+#: src/Form/SchemaForm.php:117
+msgid "Required inputs"
+msgstr ""
+
+#: src/Form/BrowseForm.php:95
+msgid "Properities"
+msgstr ""
+
+#: src/Api/Adapter/BrowsesAdapter.php:237
+#, php-format
+msgid "The name \"%s\" is already taken."
+msgstr ""
+
+#: src/Api/Adapter/BrowsesAdapter.php:260
+#, php-format
+msgid "The name \"%s\" contains forbidden characters."
+msgstr ""
+
+#: src/Api/Adapter/BrowsesAdapter.php:266
+msgid "A name can’t contain only numbers."
+msgstr ""
+
+#: src/Api/Adapter/BrowsesAdapter.php:274
+msgid "A name cannot be a reserved word."
+msgstr ""
+
+#: src/Api/Adapter/BrowsesAdapter.php:278
+msgid "A role must have a name."
+msgstr ""
+
+#: config/module.config.php:144
+msgid "Schema"
+msgstr ""
+
+#: config/module.config.php:264
+msgid "General Items list with metadata"
+msgstr ""
+
+#: config/module.config.php:265
+msgid "List of values"
+msgstr ""
+
+#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:3
+msgid "Confirm restore"
+msgstr ""

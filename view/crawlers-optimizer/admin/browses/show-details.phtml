@@ -1,0 +1,38 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Omeka\Api\Representation\AbstractEntityRepresentation $resource
+ * @var \RolesManager\Api\Representation\RoleRepresentation $role
+ * @var array $roleCount
+ */
+
+$plugins = $this->getHelperPluginManager();
+$escape = $plugins->get('escapeHtml');
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+?>
+
+<div class="resource-details" data-resource-values="<?php // echo $escape($values) ?>">
+    <h3 class="o-module-item-review"><span class="internal-id"><?= $translate('Internal id').': '.$resource->id() ?></span></h3>
+    <div class="meta-group">
+        <h4><?= $escape($translate('Name')) ?>: </h4>
+        <div class="value"><?= $escape($resource->name()) ?></div>
+    </div>
+    <div class="meta-group">
+        <h4><?= $escape($translate('Label')) ?>: </h4>
+        <div class="value"><?= $resource->label() ?></div>
+    </div>
+    <div class="meta-group">
+        <h4><?= $escape($translate('Type')) ?>: </h4>
+        <div class="value"><?= $resource->type() ?></div>
+    </div>
+    <?php if(!empty($resource->content())): ?>
+    <div class="meta-group">
+        <h4><?= $escape($translate('Content')) ?>: </h4>
+        <?php foreach($resource->content() as $key => $val): ?>
+        <div class="value"><?= $escape($key) ?> = <?= $escape($val) ?></div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
+</div>

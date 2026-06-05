@@ -8,15 +8,14 @@ $plugins = $this->getHelperPluginManager();
 $translate = $plugins->get('translate');
 $hyperlink = $plugins->get('hyperlink');
 
-$this->htmlElement('body')->appendAttribute('class', 'permissions backup');
+$this->htmlElement('body')->appendAttribute('class', 'crawlers-optimizer backup');
 ?>
 
-<?= $this->pageTitle($translate('Backup permissions'), 1, $translate('Permission')) ?>
+<?= $this->pageTitle($translate('Backup'), 1, $translate('Crawlers Optimizer')) ?>
 
 <div id="page-actions">
-    <?= $hyperlink($translate('Roles'), $this->url('admin/roles', []), ['class' => 'button']) ?>
-    <?= $hyperlink($translate('Configure'), $this->url('admin/roles-manager-settings', ['action' => 'edit']), ['class' => 'button']) ?>
-    <?= $hyperlink($translate('Backups'), $this->url('admin/roles-manager-settings', ['action' => 'backups']), ['class' => 'button']) ?>
+    <?= $hyperlink($translate('Configure'), $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']), ['class' => 'button']) ?>
+    <?= $hyperlink($translate('Backups'), $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']), ['class' => 'button']) ?>
 </div>
 <fieldset id="general" class="section active">
 <?php

@@ -7,23 +7,23 @@ $assetUrl = $plugins->get('assetUrl');
 
 $this->htmlElement('body')->appendAttribute('class', 'settings edit');
 
-$this->headLink()->appendStylesheet($assetUrl('css/settings.css', 'RolesManager'));
-$this->headScript()->appendFile($assetUrl('js/settings.js', 'RolesManager'), 'text/javascript', ['defer' => 'defer']);
+$this->headLink()->appendStylesheet($assetUrl('css/settings.css', 'CrawlersOptimizer'));
+$this->headScript()->appendFile($assetUrl('js/settings.js', 'CrawlersOptimizer'), 'text/javascript', ['defer' => 'defer']);
 
 $maintenance = [];
-if ($this->userIsAllowed('RolesManager\Controller\Admin\SettingsController', 'backups')){
-    $maintenance[$translate('Backups')] = $this->url('admin/roles-manager-settings', ['action' => 'backups']);
+if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'backups')){
+    $maintenance[$translate('Backups')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
 }
-if ($this->userIsAllowed('RolesManager\Controller\Admin\SettingsController', 'updoctrine')){
-    $maintenance[$translate('Update Doctrine')] = $this->url('admin/roles-manager-settings', ['action' => 'updoctrine']);
+if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctrine')){
+    $maintenance[$translate('Update Doctrine')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'updoctrine']);
 }
-if ($this->userIsAllowed('RolesManager\Controller\Admin\SettingsController', 'uplocaletpl')){
-    $maintenance[$translate('Update Locale template')] = $this->url('admin/roles-manager-settings', ['action' => 'uplocaletpl']);
+if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
+    $maintenance[$translate('Update Locale template')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'uplocaletpl']);
 }
 
 $form->prepare();
 ?>
-<?= $this->pageTitle($translate('Settings'), 1, $translate('Roles Manager')) ?>
+<?= $this->pageTitle($translate('Settings'), 1, $translate('Crawlers Optimizer')) ?>
 <?= $this->form()->openTag($form) ?>
 
 <div id="page-actions">

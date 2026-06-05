@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace RolesManager\Job;
+namespace CrawlersOptimizer\Job;
 
 use Omeka\Job\AbstractJob;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
-use RolesManager\TraitGeneral;
+use CrawlersOptimizer\TraitGeneral;
 
 class UpdateLocaleTemplate extends AbstractJob
 {
@@ -15,8 +15,9 @@ class UpdateLocaleTemplate extends AbstractJob
     public function perform(): void
     {
 
-        $moduleName = 'RolesManager';
+        $moduleName = 'CrawlersOptimizer';
         try {
+            $this->getLogger()->notice('Create locale template for module '.$moduleName);
             $result = system(('gulp i18n:module:template --module '.$moduleName));
             if ($result) {
                 $this->getLogger()->notice($result);

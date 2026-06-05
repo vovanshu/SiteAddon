@@ -29,19 +29,19 @@ return [
             ],
         ],
     ],
-    // 'api_adapters' => [
-    //     'invokables' => [
-    //         'roles' => Api\Adapter\RoleAdapter::class,
-    //     ],
-    // ],
-    // 'entity_manager' => [
-    //     'mapping_classes_paths' => [
-    //         dirname(__DIR__) . '/src/Entity',
-    //     ],
-    //     'proxy_paths' => [
-    //         dirname(__DIR__) . '/data/doctrine-proxies',
-    //     ],
-    // ],
+    'api_adapters' => [
+        'invokables' => [
+            'browses' => Api\Adapter\BrowsesAdapter::class,
+        ],
+    ],
+    'entity_manager' => [
+        'mapping_classes_paths' => [
+            dirname(__DIR__) . '/src/Entity',
+        ],
+        'proxy_paths' => [
+            dirname(__DIR__) . '/data/doctrine-proxies',
+        ],
+    ],
     'view_manager' => [
         'template_path_stack' => [
             dirname(__DIR__) . '/view',
@@ -66,63 +66,165 @@ return [
     ],
     'controllers' => [
         'factories' => [
-            Controller\Admin\SettingsController::class => Service\Controller\Admin\SettingsControllerFactory::class,
+            'CrawlersOptimizer\Controller\Admin\Settings' => Service\Controller\Admin\SettingsControllerFactory::class,
+            'CrawlersOptimizer\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesFactory::class,
             Controller\Site\BrowseController::class => Service\Controller\Site\BrowseControllerFactory::class,
         ],
     ],
     'form_elements' => [
         'factories' => [
-            // Form\RoleEditForm::class => Service\Form\RoleEditFormFactory::class,
+            Form\BrowseForm::class => Service\Form\FormFactory::class,
         ],
     ],
-    // 'navigation' => [
-    //     'AdminGlobal' => [
-    //         [
-    //             'label' => 'Roles Manager', // @translate
-    //             'class' => 'o-icon-users',
-    //             'route' => 'admin/roles',
-    //             'resource' => Controller\Admin\RoleController::class,
-    //             'controller' => 'roles',
-    //             'privilege' => 'browse',
-    //         ],
-    //     ],
-    // ],
+    'translator' => [
+        'translation_file_patterns' => [
+            [
+                'type' => 'gettext',
+                'base_dir' => dirname(__DIR__) . '/language',
+                'pattern' => '%s.mo',
+                'text_domain' => null,
+            ],
+        ],
+    ],
+    'navigation' => [
+        'AdminGlobal' => [
+            'crawlers-optimizer' => [
+                'label' => 'Crawlers Optimizer', // @translate
+                'route' => 'admin/crawlers-optimizer/default',
+                'controller' => 'browses',
+                'class' => 'o-icon- fa-cloud-upload-alt',
+                'pages' => [
+                    [
+                        'label' => 'Browses', // @translate
+                        'route' => 'admin/crawlers-optimizer/default',
+                        'controller' => 'browses',
+                        'action' => 'browse',
+                        'resource' => 'CrawlersOptimizer\Controller\Admin\Browses',
+                        'pages' => [
+                            [
+                                'route' => 'admin/crawlers-optimizer/default',
+                                'controller' => 'browses',
+                                'action' => 'browse',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/crawlers-optimizer/default',
+                                'controller' => 'browses',
+                                'action' => 'add',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/crawlers-optimizer/id',
+                                'controller' => 'browses',
+                                'action' => 'edit',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/crawlers-optimizer/id',
+                                'controller' => 'browses',
+                                'action' => 'delete',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/crawlers-optimizer/id',
+                                'controller' => 'browses',
+                                'action' => 'configure-reader',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/crawlers-optimizer/id',
+                                'controller' => 'browses',
+                                'action' => 'configure-processor',
+                                'visible' => false,
+                            ],
+                        ],
+                    ],
+                    [
+                        'label' => 'Schema', // @translate
+                        'route' => 'admin/crawlers-optimizer/default',
+                        'controller' => 'schemas',
+                        'action' => 'index',
+                        'resource' => 'CrawlersOptimizer\Controller\Admin\Schemas',
+                    ],
+                    [
+                        'label' => 'Settings', // @translate
+                        'route' => 'admin/crawlers-optimizer/default',
+                        'controller' => 'settings',
+                        'resource' => 'CrawlersOptimizer\Controller\Admin\Settings',
+                        'visible' => false,
+                        'pages' => [
+                            [
+                                'route' => 'admin/crawlers-optimizer/default',
+                                'controller' => 'settings',
+                                'visible' => false,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ],
     'router' => [
         'routes' => [
             'admin' => [
                 'child_routes' => [
-                    'crawlers-optimizer-settings' => [
-                        'type' => \Laminas\Router\Http\Segment::class,
+                    'crawlers-optimizer' => [
+                        'type' => \Laminas\Router\Http\Literal::class,
                         'options' => [
-                            'route' => '/crawlers-optimizer-settings[/:action][/:name]',
-                            'constraints' => [
-                                'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
-                                'name' => '[.a-zA-Z0-9_-]*',
-                            ],
+                            'route' => '/crawlers-optimizer',
                             'defaults' => [
                                 '__NAMESPACE__' => 'CrawlersOptimizer\Controller\Admin',
-                                '__CONTROLLER__' => 'settings',
-                                'controller' => Controller\Admin\SettingsController::class,
-                                'action' => 'edit',
+                                '__ADMIN__' => true,
+                                // '__CONTROLLER__' => 'CrawlersOptimizer',
+                                'controller' => 'browses',
+                                // 'action' => 'browse',
+                            ],
+                        ],
+                        'may_terminate' => true,
+                        'child_routes' => [
+                            'default' => [
+                                'type' => \Laminas\Router\Http\Segment::class,
+                                'options' => [
+                                    'route' => '/:controller[/:action]',
+                                    'constraints' => [
+                                        'controller' => 'settings|schemas|browses',
+                                        'action' => '[a-zA-Z][a-zA-Z0-9_-]*'
+                                    ],
+                                    // 'defaults' => [
+                                    //     'action' => 'browse',
+                                    // ],
+                                ],
+                            ],
+                            'id' => [
+                                'type' => \Laminas\Router\Http\Segment::class,
+                                'options' => [
+                                    'route' => '/:controller/:id[/:action]',
+                                    'constraints' => [
+                                        'controller' => 'settings|schemas|browses',
+                                        'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+                                        'id' => '\d+',
+                                    ],
+                                    'defaults' => [
+                                        'action' => 'browse',
+                                    ],
+                                ],
+                            ],
+                            'name' => [
+                                'type' => \Laminas\Router\Http\Segment::class,
+                                'options' => [
+                                    'route' => '/:controller/:action/:name',
+                                    'constraints' => [
+                                        'controller' => 'settings|schemas|browses',
+                                        'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+                                        'name' => '[.a-zA-Z0-9_-]*',
+                                    ],
+                                    'defaults' => [
+                                        'action' => 'browse',
+                                    ],
+                                ],
                             ],
                         ],
                     ],
-                    // 'roles' => [
-                    //     'type' => \Laminas\Router\Http\Segment::class,
-                    //     'options' => [
-                    //         'route' => '/roles[/:action][/:id]',
-                    //         'constraints' => [
-                    //             'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
-                    //             'id' => '\d+',
-                    //         ],
-                    //         'defaults' => [
-                    //             '__NAMESPACE__' => 'RolesManager\Controller\Admin',
-                    //             '__CONTROLLER__' => 'roles',
-                    //             'controller' => Controller\Admin\RoleController::class,
-                    //             'action' => 'browse',
-                    //         ],
-                    //     ],
-                    // ],
                 ],
             ],
             'site' => [
@@ -148,16 +250,6 @@ return [
             ],
         ],
     ],
-    'translator' => [
-        'translation_file_patterns' => [
-            [
-                'type' => 'gettext',
-                'base_dir' => dirname(__DIR__) . '/language',
-                'pattern' => '%s.mo',
-                'text_domain' => null,
-            ],
-        ],
-    ],
     // Don't edit these options here: copy this key in your own omeka config/local.config.php
     // and modify options as you want.
     'CrawlersOptimizer' => [
@@ -165,6 +257,16 @@ return [
         'backups' => OMEKA_PATH.'/files/backup/CrawlersOptimizer/',
         'settings' => [
             'crawlersoptimizer_enable' => 'false',
+            'crawlersoptimizer_template_path' => 'crawlers',
         ],
+        'browse_types' => [
+            'default' => 'General Items list with metadata', // @translate
+            'values' => 'List of values', // @translate
+        ],
+        'browser_default_sort_order' => 'asc',
+        'browser_sort_orders' => [
+            'asc' => 'Ascending', // @translate
+            'desc' => 'Descending', // @translate
+        ]
     ],
 ];

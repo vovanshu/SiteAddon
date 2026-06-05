@@ -22,11 +22,11 @@ class SettingsController extends AbstractActionController
     public function updoctrineAction()
     {
 
-        if ($this->isAppDevMode() && $this->userIsAllowed('RolesManager\Controller\Admin\SettingsController', 'updoctrine')){
+        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctrine')){
             $params = [
                 'process' => 'UpdateDoctrine',
             ];
-            $this->jobDispatcher()->dispatch(\RolesManager\Job\UpdateDoctrine::class, $params);
+            $this->jobDispatcher()->dispatch(\CrawlersOptimizer\Job\UpdateDoctrine::class, $params);
             $message = new Message(
                 'Update Doctrine Module add to Jobs.' // @translate
             );
@@ -37,18 +37,18 @@ class SettingsController extends AbstractActionController
             );
             $this->messenger()->addError($message);
         }
-        return $this->redirect()->toRoute('admin/roles-manager-settings', ['action' => 'edit']);
+        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
 
     }
 
     public function uplocaletplAction()
     {
 
-        if ($this->isAppDevMode() && $this->userIsAllowed('RolesManager\Controller\Admin\SettingsController', 'uplocaletpl')){
+        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
             $params = [
                 'process' => 'UpdateLocaleTemplate',
             ];
-            $this->jobDispatcher()->dispatch(\RolesManager\Job\UpdateLocaleTemplate::class, $params);
+            $this->jobDispatcher()->dispatch(\CrawlersOptimizer\Job\UpdateLocaleTemplate::class, $params);
             $message = new Message(
                 'Update Locale template add to Jobs.' // @translate
             );
@@ -59,7 +59,7 @@ class SettingsController extends AbstractActionController
             );
             $this->messenger()->addError($message);
         }
-        return $this->redirect()->toRoute('admin/roles-manager-settings', ['action' => 'edit']);
+        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
 
     }
 
@@ -119,7 +119,7 @@ class SettingsController extends AbstractActionController
     {
 
         $settings = $this->getConf('settings');
-        $tables = [];
+        $tables = ['crawlers_optimizer_browse', 'crawlers_optimizer_schema'];
         $path = $this->getConf('backups');
         $r = $this->backuping_data($settings, $tables, $path);
         $view = new ViewModel;
@@ -149,7 +149,7 @@ class SettingsController extends AbstractActionController
         }else{
             $this->messenger()->addError('Restore failed - file no found!'); // @translate
         }
-        return $this->redirect()->toRoute('admin/roles-manager-settings', ['action' => 'backups']);
+        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
     }
 
     public function restoreConfirmAction()
@@ -159,7 +159,7 @@ class SettingsController extends AbstractActionController
         $path = $this->getConf('backups');
         $info = $this->infoAboutBackup($path.$name);
         $form = $this->getForm(ConfirmForm::class);
-        $form->setAttribute('action', $this->url()->fromRoute('admin/roles-manager-settings', ['action' => 'restore', 'name' => $name]));
+        $form->setAttribute('action', $this->url()->fromRoute('admin/crawlers-optimizer/name', ['controller' => 'settings', 'action' => 'restore', 'name' => $name]));
         $view = new ViewModel();
         $view->setVariable('form', $form);
         $view->setVariable('file', $name);
@@ -185,7 +185,7 @@ class SettingsController extends AbstractActionController
                 $this->messenger()->addFormErrors($form);
             }
         }
-        return $this->redirect()->toRoute('admin/roles-manager-settings', ['action' => 'backups']);
+        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
 
     }
 
@@ -196,12 +196,12 @@ class SettingsController extends AbstractActionController
         $path = $this->getConf('backups');
         $info = $this->infoAboutBackup($path.$name);
         $form = $this->getForm(ConfirmForm::class);
-        $form->setAttribute('action', $this->url()->fromRoute('admin/roles-manager-settings', ['action' => 'delete', 'name' => $name]));
+        $form->setAttribute('action', $this->url()->fromRoute('admin/crawlers-optimizer/name', ['controller' => 'settings', 'action' => 'delete', 'name' => $name]));
         $view = new ViewModel();
         $view->setVariable('form', $form);
         $view->setVariable('file', $name);
         $view->setVariable('info', $info);
-        $view->setTemplate('roles-manager/admin/settings/delete-confirm');
+        $view->setTemplate('crawlers-optimizer/admin/settings/delete-confirm');
         return $view->setTerminal(true);
 
     }

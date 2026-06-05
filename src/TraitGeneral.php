@@ -12,5 +12,16 @@ trait TraitGeneral
 
     use TraitCommon;
 
+    protected $FilterAllowEmpty = [];
+
+    public function memFilterAllowEmpty($allowedEmpty = False)
+    {
+
+        if(!empty($allowedEmpty)){
+            $this->FilterAllowEmpty = array_merge_recursive($this->FilterAllowEmpty, $allowedEmpty);
+        }
+        return $this->FilterAllowEmpty;
+
+    }
 
 }
