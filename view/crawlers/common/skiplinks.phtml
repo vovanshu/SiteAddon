@@ -1,0 +1,120 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var array $counts
+ * @var array $query
+ */
+if(!empty($counts)){
+
+    $pagination = [];
+    $pg_numbers = False;
+    $pg_latins = False;
+    $pg_cyrillic = False;
+    $pages_numbers['0-9'] = false;
+    $pages_latins = array_fill_keys(range('A', 'Z'), false);
+    $pages_cyrillic = array_fill_keys($settings['alphabet_cyrillic'], false);
+    foreach ($counts as $id => $vals) {
+        
+        if (preg_match('/[0-9]/', $vals['val'])) {
+            // echo $vals['val']."  - Містить числа<br>";
+            $pg_numbers = True;
+            $pages_numbers['0-9'] = $vals['total'];
+        }
+        
+        if (preg_match('/[a-zA-Z]/', $vals['val'])) {
+            // echo $vals['val']."  - Містить латиницю<br>";
+            $pg_latins = True;
+            $pages_latins[$vals['val']] = $vals['total'];
+        }
+        
+        if (preg_match('/\p{Cyrillic}/u', $vals['val'])) {
+            // echo $vals['val']."  - Містить кирилицю<br>";
+            $pg_cyrillic = True;
+            $pages_cyrillic[$vals['val']] = $vals['total'];
+        }
+    }
+    if($pg_numbers){
+        $pagination = array_merge($pagination, $settings['alphabet_cyrillic']);
+    }
+    if($pg_latins){
+        $pagination = array_merge($pagination, $pages_latins);
+    }
+    if($pg_cyrillic){
+        $pagination = array_merge($pagination, $pages_cyrillic);
+    }
+}
+
+if(!empty($pagination)){
+
+    // print_r($pagination);
+
+    $baseUrl = $this->url(null, [], true) . '?begin=';
+    $initial = $this->params()->fromQuery('begin');
+    $active = $initial ? mb_strtolower($initial) : 'A';
+?>
+<div class="pagination-skip-links-wrapper">
+    <ul class="pagination-skip-links">
+<?php
+        foreach ($pagination as $page => $total){
+            if($total){
+                echo '<li class="pagination-link"><a href="'.$baseUrl.rawurlencode($page).'">'.$page.' ('.$total.')</a></li>';
+            }else{
+                echo '<li class="pagination-link"><span>'.$page.'</span></li>';
+            }
+        }
+?>
+    </ul>
+</div>
+
+<style>
+    .pagination-skip-links-wrapper {
+        display: inline-block;
+        float: none;
+        margin: 12px 0;
+        padding: 0;
+        height: auto;
+        width: auto;
+    }
+    ul.pagination-skip-links {
+        /* height: auto;
+        margin: auto;
+        padding: 0;
+        list-style: none;
+        cursor: default;
+        text-align: center; */
+
+        display: flex;
+        flex-wrap: wrap; /* Дозволяє перенос елементів на новий рядок */
+        row-gap: 5px;    /* Нижній відступ між рядками */
+        column-gap: 5px; /* Боковий відступ між елементами в одному рядку */
+        
+        list-style: none; /* Прибирає стандартні маркери списку */
+        padding: 0;  
+        
+    }
+    li.pagination-link {
+        height: auto;
+        line-height: initial;
+        display: initial;
+        margin-right: 2px;
+        margin-bottom: 2px;
+    }
+    li.pagination-link a {
+        border: 1px solid #000000;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 0px;
+        padding: 0.375em 9px;
+        vertical-align: top;
+    }
+    li.pagination-link span {
+        border: 1px solid #000000;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 0px;
+        padding: 0.375em 9px;
+        vertical-align: top;
+    }
+</style>
+<?PHP
+}

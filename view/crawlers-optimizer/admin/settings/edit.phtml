@@ -20,7 +20,9 @@ if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctr
 if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
     $maintenance[$translate('Update Locale template')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'uplocaletpl']);
 }
-
+if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
+    $maintenance[$translate('Cleaner cache')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'cleaner-cache']);
+}
 $form->prepare();
 ?>
 <?= $this->pageTitle($translate('Settings'), 1, $translate('Crawlers Optimizer')) ?>

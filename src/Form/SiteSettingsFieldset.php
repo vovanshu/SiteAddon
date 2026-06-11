@@ -15,36 +15,36 @@ class SiteSettingsFieldset extends Fieldset
     {
 
         $form->add([
-            'name' => 'crawlersoptimizer_enable',
+            'name' => 'crawlersoptimizer_browse_enable',
             'type' => 'checkbox',
             'options' => [
-                'element_group' => 'search',
-                'label' => 'Crawlers Optimizer enable', // @translate
+                'element_group' => 'browse',
+                'label' => 'Browse enable', // @translate
                 'checked_value' => 'true',
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
+                'disabled' => ($this->getSets('crawlersoptimizer_browse_enable') == 'true' ? true : false),
                 'id' => 'crawlersoptimizer_enable',
-                'value' => $this->getSiteSets('crawlersoptimizer_enable'),
+                'value' => $this->getItSets('crawlersoptimizer_browse_enable'),
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_template_path',
+            'name' => 'crawlersoptimizer_browse_template_path',
             'type' => 'text',
             'options' => [
-                'element_group' => 'search',
-                'label' => 'Crawlers Optimizer template path', // @translate
+                'element_group' => 'browse',
+                'label' => 'Browse template path', // @translate
                 'info' => '', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSiteSets('crawlersoptimizer_template_path'),
-                'id' => 'crawlersoptimizer_template_path',
+                'value' => $this->getSiteSets('crawlersoptimizer_browse_template_path'),
+                'id' => 'crawlersoptimizer_browse_template_path',
             ],
         ]);
 
-        $this->FilterAllowEmpty[] = 'adminaddon_search_fasets';
-
+        $this->FilterAllowEmpty[] = 'crawlersoptimizer_browse_enable';
     }
 
 }

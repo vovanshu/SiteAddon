@@ -23,6 +23,13 @@ class Browses extends AbstractActionController
 {
     use TraitGeneral;
 
+    public function __construct($serviceLocator = Null, $requestedName = Null, $options = Null)
+    {
+        $this->setServiceLocator($serviceLocator);
+        // parent::__construct($serviceLocator);
+
+    }
+
     public function indexAction()
     {
 
@@ -62,7 +69,7 @@ class Browses extends AbstractActionController
             // print_r($data);
             $form->setData($data);
             if ($form->isValid()) {
-                $data['o:content']['properities'] = $data['properities'];
+                $data['o:content']['property'] = $data['property'];
                 $data['o:content']['sort_by'] = $data['sort_by'];
                 $data['o:content']['sort_order'] = $data['sort_order'];
                 $response = $this->api($form)->create('browses', $data);
@@ -103,7 +110,7 @@ class Browses extends AbstractActionController
             $data = $this->params()->fromPost();
             $form->setData($data);
             if ($form->isValid()) {
-                $data['o:content']['properities'] = $data['properities'];
+                $data['o:content']['property'] = $data['property'];
                 $data['o:content']['sort_by'] = $data['sort_by'];
                 $data['o:content']['sort_order'] = $data['sort_order'];
                 $response = $this->api($form)->update('browses', $entity->id(), $data);

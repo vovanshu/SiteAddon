@@ -5,10 +5,11 @@ namespace CrawlersOptimizer\Form;
 use Laminas\Form\Element;
 use Laminas\Form\Form;
 // use Omeka\Form\Element;
-use Interop\Container\ContainerInterface;
+// use Interop\Container\ContainerInterface;
 use Laminas\EventManager\EventManagerAwareTrait;
 use Laminas\EventManager\Event;
-use Omeka\Permissions\Acl;
+// use Omeka\Permissions\Acl;
+use Omeka\Form\Element\PropertySelect;
 use CrawlersOptimizer\TraitGeneral;
 
 class BrowseForm extends Form
@@ -75,16 +76,31 @@ class BrowseForm extends Form
 
         $this
             ->add([
-                'name' => "properities",
+                'name' => "property",
                 'type' => Element\Text::class,
                 'options' => [
-                    'label' => 'Properities', // @translate
+                    'label' => 'Property', // @translate
                 ],
                 'attributes' => [
-                    'id' => 'properities',
+                    'id' => 'property',
                     'required' => false,
                 ],
             ]);
+
+        $this->add([
+            'name' => 'property',
+            'type' => PropertySelect::class,
+            'options' => [
+                'label' => 'Property', // @translate
+                'info' => 'Select property for browse it values.', // @translate
+                'empty_option' => '[None]', // @translate
+                'term_as_value' => true,
+            ],
+            'attributes' => [
+                'id' => 'property',
+                'class' => 'chosen-select',
+            ],
+        ]);
 
         $this
             ->add([
@@ -124,7 +140,7 @@ class BrowseForm extends Form
         ]);
 
         $inputFilter->add([
-            'name' => "properities",
+            'name' => "property",
             'allow_empty' => true,
         ]);
 

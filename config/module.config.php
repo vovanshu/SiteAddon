@@ -62,6 +62,7 @@ return [
     'service_manager' => [
         'factories' => [
             'CrawlersOptimizer' => Service\ControllerPlugin\GeneralPluginFactory::class,
+            'CacheStorageFileSystem' => Service\ControllerPlugin\CacheStorageFileSystemFactory::class,
         ],
     ],
     'controllers' => [
@@ -84,6 +85,11 @@ return [
                 'pattern' => '%s.mo',
                 'text_domain' => null,
             ],
+        ],
+    ],
+    'navigation_links' => [
+        'invokables' => [
+            'CrawlerBrowse' => Site\Navigation\Link\CrawlerBrowse::class,
         ],
     ],
     'navigation' => [
@@ -256,8 +262,26 @@ return [
         'debug' => False,
         'backups' => OMEKA_PATH.'/files/backup/CrawlersOptimizer/',
         'settings' => [
-            'crawlersoptimizer_enable' => 'false',
-            'crawlersoptimizer_template_path' => 'crawlers',
+            'crawlersoptimizer_in_global_settings' => 'false',
+            'crawlersoptimizer_in_site_settings' => 'false',
+            'crawlersoptimizer_browse_enable' => 'false',
+            'crawlersoptimizer_cache_enable' => 'false',
+            'crawlersoptimizer_cache_ttl' => 800,
+            'crawlersoptimizer_cache_timeout_cleaner' => 0,
+            'crawlersoptimizer_cache_last_cleaned' => 0,
+            'crawlersoptimizer_cache_storage' => 'CacheStorageFileSystem',
+            'crawlersoptimizer_cache_excluded' => '/admin
+/api
+/iiif
+/login
+/logout
+/forgot-password',
+            'crawlersoptimizer_schema_enable' => 'false',
+            'crawlersoptimizer_useragent_enable' => 'false',
+            // 'crawlersoptimizer_sitemap_enable' => 'false',
+            // 'crawlersoptimizer_domainsite_enable' => 'false',
+            'crawlersoptimizer_browse_template_path' => 'crawlers',
+            'crawlersoptimizer_alphabet_cyrillic' => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
         ],
         'browse_types' => [
             'default' => 'General Items list with metadata', // @translate

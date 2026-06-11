@@ -16,6 +16,7 @@ use Laminas\EventManager\Event;
 use Laminas\EventManager\SharedEventManagerInterface;
 use Laminas\ModuleManager\ModuleEvent;
 use Laminas\View\Renderer\PhpRenderer;
+use Laminas\Mvc\MvcEvent;
 use Omeka\Module\AbstractModule;
 use Omeka\Permissions\Acl;
 use Omeka\Api\Representation\UserRepresentation;
@@ -32,33 +33,29 @@ class Module extends AbstractModule
     use TraitGeneral;
     use TraitModule;
 
-    // public function onEventMergeConfig(ModuleEvent $event): void
-    // {
+    public function onBootstrap(MvcEvent $event)
+    {
 
-        // if(file_exists($this->modulePath() . '/config/permissions.php')){
-        //     $permissions = [];
-        //     $listperms = (include $this->modulePath() . '/config/permissions.php');
-        //     foreach($listperms as $name => $dt){
-        //         $filename = $this->modulePath() . '/config/permissions/'.$name.'.php';
-        //         if(file_exists($filename)){
-        //             try {
-        //                 $permissions = array_merge_recursive($permissions, (include $filename));
-        //             } catch (\Exception $e) {
-        //                 $this->getLogger()->err($e->getMessage());
-        //             }
-        //         }
-        //     }
-        //     if(!empty($permissions)){
-        //         /** @var \Laminas\ModuleManager\Listener\ConfigListener $configListener */
-        //         $configListener = $event->getParam('configListener');
-        //         // At this point, the config is read only, so it is copied and replaced.
-        //         $config = $configListener->getMergedConfig(false);
-        //         $config = array_replace_recursive($config, ['permissions' => $permissions]);
-        //         $configListener->setMergedConfig($config);
-        //     }
-        // }
+        $this->mvcEvent = $event;
+        $application = $event->getApplication();
+        $this->setServiceLocator($application->getServiceManager());
+        $this->attachListeners($this->getServiceLocator()->get('SharedEventManager'));
+        $this->addDefAclRules();
+        
+        $eventManager = $application->getEventManager();
+        $eventManager->attach(
+            MvcEvent::EVENT_ROUTE,
+            [$this, 'serveCache'],
+            1000
+        );
 
-    // }
+        $eventManager->attach(
+            MvcEvent::EVENT_FINISH,
+            [$this, 'saveCache'],
+            -1000
+        );
+
+    }
 
     /**
      * Add ACL rules for this module.
@@ -87,6 +84,7 @@ class Module extends AbstractModule
 
         $resources = [
             Controller\Site\BrowseController::class,
+            Entity\Browses::class,
         ];
         $this->getAcl()->allow(
             null,
@@ -107,6 +105,63 @@ class Module extends AbstractModule
 
     }
 
+    public function serveCache(MvcEvent $event)
+    {
+
+        if($this->getSets('crawlersoptimizer_cache_enable') == 'true'){          
+            $request = $event->getRequest();
+            if (!$request instanceof \Laminas\Http\Request) {
+                return;
+            }
+            if (!$request->isGet()) {
+                return;
+            }
+            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
+            $html = $cache->getCache($request);
+            if ($html) {
+                $response = $event->getResponse();
+                $response->setContent($html);
+                $event->stopPropagation(true);
+                return $response;
+            }
+        }
+
+    }
+
+    public function saveCache(MvcEvent $event)
+    {
+
+        if($this->getSets('crawlersoptimizer_cache_enable') == 'true'){
+            $request = $event->getRequest();
+            if (!$request instanceof \Laminas\Http\Request) {
+                return;
+            }            
+            if (!$request->isGet()) {
+                return;
+            }
+            $excluded = $this->getItSets('crawlersoptimizer_cache_excluded');
+            $excluded = $this->stringToList($excluded);
+            $path = $request->getUri()->getPath();
+            foreach ($excluded as $prefix) {
+                if (str_starts_with($path, $prefix)) {
+                    return;
+                }
+            }
+            $response = $event->getResponse();
+            if ($response->getStatusCode() !== 200) {
+                return;
+            }
+            $html = $response->getContent();
+            if (!$html) {
+                return;
+            }
+            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
+            $cache->putCache($request, $html);
+            $cache->cleanerCache();
+        }
+
+    }
+
     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void
     {
 
@@ -116,7 +171,6 @@ class Module extends AbstractModule
             [$this, 'handlerView']
         );
 
-
         $sharedEventManager->attach(
             \Omeka\Form\SiteSettingsForm::class,
             'form.add_elements',
@@ -124,7 +178,19 @@ class Module extends AbstractModule
         );
 
         $sharedEventManager->attach(
-            \Omeka\Form\SettingForm::class,
+            \Omeka\Form\SiteSettingsForm::class,
+            'form.add_input_filters',
+            [$this, 'handleSettingsFilters']
+        );
+
+        $sharedEventManager->attach(
+            \Omeka\Form\SettingsForm::class,
+            'form.add_elements',
+            [$this, 'appendFieldsSettings']
+        );
+
+        $sharedEventManager->attach(
+            \Omeka\Form\SettingsForm::class,
             'form.add_input_filters',
             [$this, 'handleSettingsFilters']
         );
@@ -137,7 +203,7 @@ class Module extends AbstractModule
         /** @var \Laminas\View\Renderer\PhpRenderer $view */
         $view = $event->getTarget();
         $params = $view->params()->fromRoute();
-        $query = $view->params()->fromQuery();
+        // $query = $view->params()->fromQuery();
 
         // $plugins = $view->getHelperPluginManager();
         // $assetUrl = $plugins->get('assetUrl');
@@ -155,6 +221,7 @@ class Module extends AbstractModule
         }
 
         if ($view->status()->isSiteRequest()) {
+
             if($controller == 'item' && $action == 'show'){
 
                 if(!empty($params['id'])){
@@ -177,7 +244,7 @@ class Module extends AbstractModule
                 // }
                 }
             } 
-            
+
         }
         // Get the favicon href.
 
@@ -201,39 +268,53 @@ class Module extends AbstractModule
 
     }
 
+    public function appendFieldsSettings(Event $event): void
+    {
+
+        if($this->getSets('crawlersoptimizer_in_global_settings') == 'true'){
+            $fieldset = new Form\SettingsFieldset;
+            $fieldset->setServiceLocator($this->getServiceLocator());
+            $fieldset->addFields($event->getTarget());
+            $this->memFilterAllowEmpty($fieldset->memFilterAllowEmpty());
+        }
+
+    }
+
     public function appendFieldsSiteSettings(Event $event): void
     {
 
-        // $fieldset = new Form\SiteSettingsFieldset;
-        // $fieldset->setServiceLocator($this->getServiceLocator());
-        // $fieldset->addFields($event->getTarget());
-        // $this->memFilterAllowEmpty($fieldset->memFilterAllowEmpty());
+        if($this->getSets('crawlersoptimizer_in_site_settings') == 'true'){
+            $fieldset = new Form\SiteSettingsFieldset;
+            $fieldset->setServiceLocator($this->getServiceLocator());
+            $fieldset->addFields($event->getTarget());
+            $this->memFilterAllowEmpty($fieldset->memFilterAllowEmpty());
+        }
 
     }
 
     public function handleSettingsFilters(Event $event): void
     {
 
-        // $inputFilter = $event->getParam('inputFilter');
-        // $allowedEmpty = $this->memFilterAllowEmpty();
-        // if(!empty($allowedEmpty)){
-        //     foreach($allowedEmpty as $var){
-        //         if(is_array($var)){
-        //             foreach($var as $group => $name){
-        //                 $inputFilter->get($group)->add([
-        //                     'name' => $name,
-        //                     'allow_empty' => true,
-        //                 ]);
-        //             }
-        //         }else{
-        //             $inputFilter->add([
-        //                 'name' => $var,
-        //                 'required' => false,
-        //                 'allow_empty' => true,
-        //             ]);
-        //         }
-        //     }
-        // }
+        $inputFilter = $event->getParam('inputFilter');
+        $allowedEmpty = $this->memFilterAllowEmpty();
+        if(!empty($allowedEmpty)){
+            foreach($allowedEmpty as $var){
+                if(is_array($var)){
+                    foreach($var as $group => $name){
+                        $inputFilter->get($group)->add([
+                            'name' => $name,
+                            'allow_empty' => true,
+                        ]);
+                    }
+                }else{
+                    $inputFilter->add([
+                        'name' => $var,
+                        'required' => false,
+                        'allow_empty' => true,
+                    ]);
+                }
+            }
+        }
 
     }
 

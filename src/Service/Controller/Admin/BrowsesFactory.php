@@ -8,8 +8,6 @@ class BrowsesFactory implements FactoryInterface
 {
     public function __invoke($serviceLocator, $requestedName, ?array $options = null)
     {
-        $class = new Browses();
-        $class->setServiceLocator($serviceLocator);
-        return $class;
+        return new Browses($serviceLocator, $requestedName, $options);
     }
 }

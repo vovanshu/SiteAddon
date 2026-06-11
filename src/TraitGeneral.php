@@ -24,4 +24,27 @@ trait TraitGeneral
 
     }
 
+    public function getBrowseTemplatePath()
+    {
+
+        $global = $this->getSets('crawlersoptimizer_browse_template_path');
+        $slug = $this->getStatus()->getRouteParam('site-slug');
+        $siteID = $this->getSiteID($slug);
+        return $this->getSiteSettings()->get('crawlersoptimizer_browse_template_path', $global, $siteID);
+
+    }
+
+    public function getItSets($name)
+    {
+
+        $global = $this->getSets($name);
+        $slug = $this->getStatus()->getRouteParam('site-slug');
+        $siteID = $this->getSiteID($slug);
+        if(!empty($siteID)){
+            return $this->getSiteSettings()->get($name, $global, $siteID);
+        }
+        return $global;
+
+    }
+
 }

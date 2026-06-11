@@ -2,14 +2,25 @@
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
 
-$pages = $site->pages();
-$pageLabel = null;
-if (isset($pages[$data['id']])) {
-    $page = $pages[$data['id']];
-    $pageLabel = sprintf('%s (%s)', $page->title(), $page->slug());
+$browses = $this->api()->search('browses', ['active' => true])->getContent();
+
+if(!isset($data['browse'])) {
+    $data['browse'] = 0;
 }
 $label = isset($data['label']) && '' !== trim($data['label']) ? $data['label'] : null;
 ?>
 <label><?php echo $translate('Type'); ?> <input type="text" value="<?php echo $escape($translate($link->getName())); ?>" disabled></label>
-<label><?php echo $translate('Page'); ?> <input type="text" value="<?php echo $escape($pageLabel); ?>" disabled></label>
+<label>
+<?php if(!empty($browses)): ?>
+    <?php echo $translate('Browse'); ?>
+    <select data-name="browse">
+        <?php foreach($browses as $browse): ?>
+            <option value="<?= $browse->id() ?>"<?php echo $browse->id() == $data['browse'] ? ' selected' : ''; ?>><?php echo $translate($browse->label()); ?></option>
+        <?php endforeach; ?>
+    </select>
+<?php else: ?>
+    <input type="hidden" data-name="browse" value="0">
+    <?php echo $translate('Browses not found'); ?>
+<?php endif; ?>
+</label>
 <label><?php echo $translate('Label'); ?> <input type="text" data-name="label" value="<?php echo $escape($label); ?>"></label>

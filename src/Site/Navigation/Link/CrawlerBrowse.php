@@ -2,6 +2,7 @@
 namespace CrawlersOptimizer\Site\Navigation\Link;
 
 use Omeka\Api\Representation\SiteRepresentation;
+use Omeka\Site\Navigation\Link\LinkInterface;
 use Omeka\Stdlib\ErrorStore;
 
 class CrawlerBrowse implements LinkInterface
@@ -18,10 +19,6 @@ class CrawlerBrowse implements LinkInterface
 
     public function isValid(array $data, ErrorStore $errorStore)
     {
-        if (!isset($data['id']) || !is_numeric($data['id'])) {
-            $errorStore->addError('o:navigation', 'Invalid navigation: page link missing page ID');
-            return false;
-        }
         return true;
     }
 
@@ -30,43 +27,32 @@ class CrawlerBrowse implements LinkInterface
         if (isset($data['label']) && '' !== trim($data['label'])) {
             return $data['label'];
         }
-
-        $pages = $site->pages();
-        if (!isset($pages[$data['id']])) {
-            $translator = $site->getServiceLocator()->get('MvcTranslator');
-            return $translator->translate('[Missing Page]'); // @translate
+        $browse = $site->getServiceLocator()->get('Omeka\ApiManager')->read('browses', $data['browse'])->getContent();
+        $translator = $site->getServiceLocator()->get('MvcTranslator');
+        if (!empty($browse)) {
+            return $translator->translate($browse->label());
         }
-        return $pages[$data['id']]->title();
+        return $translator->translate('[Missing Browse]'); // @translate
+        
     }
 
     public function toZend(array $data, SiteRepresentation $site)
     {
-        $pages = $site->pages();
-
-        // Handle an invalid page.
-        if (!isset($pages[$data['id']])) {
-            $fallback = new Fallback('page');
-            return $fallback->toZend($data, $site);
-        }
-        $sitePage = $pages[$data['id']];
-
+        $browse = $site->getServiceLocator()->get('Omeka\ApiManager')->read('browses', $data['browse'])->getContent();
         return [
-            'route' => 'crawlers-optimizer-browse',
+            'route' => 'site/crawlers-optimizer-browse',
             'params' => [
                 'site-slug' => $site->slug(),
-                'action' => $sitePage->slug(),
+                'action' => $browse->name(),
             ],
         ];
     }
 
     public function toJstree(array $data, SiteRepresentation $site)
     {
-        $pages = $site->pages();
-        $isPublic = (isset($pages[$data['id']])) ? $pages[$data['id']]->isPublic() : null;
         return [
             'label' => $data['label'],
-            'id' => $data['id'],
-            'is_public' => $isPublic,
+            'browse' => $data['browse'],
         ];
     }
 

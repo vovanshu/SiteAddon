@@ -43,58 +43,49 @@ class BrowseController extends AbstractActionController
             throw new DomainException('Missing route matches; unsure how to retrieve action');
         }
 
-        $action = $routeMatch->getParam('action', 'not-found');
-        $method = static::getMethodFromAction($action);
+        if($this->getItSets('crawlersoptimizer_browse_enable') == 'true'){
+            $action = $routeMatch->getParam('action', 'not-found');
+            $method = static::getMethodFromAction($action);
 
-        $query = $this->params()->fromQuery();
-        $request = $this->getRequest();
+            $query = $this->params()->fromQuery();
+            $request = $this->getRequest();
 
-        $browses = $this->api()->search('browses', ['name' => $action, 'active' => true])->getContent();
-        if (!empty($browses[0])) {
-            $browse = $browses[0];
-            $properies = False;
-            $query['sort_by_default'] = Null;
-            $query['sort_order_default'] = 'asc';
-            $method = $browse->type().'ItemsView';
-            if (method_exists($this, $method)) {
-                $content = $browse->content();
-                if(!empty($content['properities'])){
-                    $properies = $content['properities'];
+            $browses = $this->api()->search('browses', ['name' => $action, 'active' => true])->getContent();
+            if (!empty($browses[0])) {
+                $browse = $browses[0];
+                // $query['sort_by_default'] = Null;
+                // $query['sort_order_default'] = 'asc';
+                $method = $browse->type().'ItemsView';
+                if (method_exists($this, $method)) {
+                    $actionResponse = $this->$method($query, $browse);
                 }
-                if(!empty($content['sort_by'])){
-                    $query['sort_by_default'] = $content['sort_by'];
+                if(empty($actionResponse)){
+                    if($this->isAppDevMode()){
+                        $actionResponse = new JsonModel([
+                            'action' => $action,
+                            'query' => $request->getQuery(),
+                            'browse' => $browse
+                        ]);
+                    }else{
+                        $actionResponse = $this->notFoundAction();
+                    }
                 }
-                if(!empty($content['sort_order'])){
-                    $query['sort_order_default'] = $content['sort_order'];                    
-                }
-                $actionResponse = $this->$method($query, $browse->label(), $properies);
-            }
-            if(empty($actionResponse)){
+            }elseif (method_exists($this, $method)) {
+                $actionResponse = $this->$method($query);
+            }else{
                 if($this->isAppDevMode()){
                     $actionResponse = new JsonModel([
                         'action' => $action,
                         'query' => $request->getQuery(),
-                        'browse' => $browse
                     ]);
                 }else{
                     $actionResponse = $this->notFoundAction();
                 }
             }
-        }elseif (method_exists($this, $method)) {
-            $actionResponse = $this->$method($query);
         }else{
-            if($this->isAppDevMode()){
-                $actionResponse = new JsonModel([
-                    'action' => $action,
-                    'query' => $request->getQuery(),
-                ]);
-            }else{
-                $actionResponse = $this->notFoundAction();
-            }
-        }        
-
+            $actionResponse = $this->notFoundAction();
+        }
         $e->setResult($actionResponse);
-
         return $actionResponse;
 
     }
@@ -108,11 +99,11 @@ class BrowseController extends AbstractActionController
 
     }
 
-    private function defaultItemsView($query = [], $title, $properties = False)
+    private function defaultItemsView($query = [], $browse)
     {
 
         $this->browse()->setDefaults('items');
-
+        $content = $browse->content();
         $site = $this->currentSite();
 
         $query['site_id'] = $site->id();
@@ -121,11 +112,11 @@ class BrowseController extends AbstractActionController
         }
 
         if(!isset($query['sort_by'])) {
-            $query['sort_by'] = $query['sort_by_default'];
+            $query['sort_by'] = $content['sort_by'];
         }
 
         if(!isset($query['sort_order'])) {
-            $query['sort_order'] = $query['sort_order_default'];
+            $query['sort_order'] = $content['sort_order'];
         }
                 
         $itemSet = Null;
@@ -134,8 +125,6 @@ class BrowseController extends AbstractActionController
             $itemSet = $itemSetResponse->getContent();
             $query['item_set_id'] = $itemSetId;
         }
-
-        $view = new ViewModel;
 
         $query['limit'] = $query['per_page'] = 25;
         if(empty($query['page'])){
@@ -146,38 +135,65 @@ class BrowseController extends AbstractActionController
         }
         
         $response = $this->api()->search('items', $query);
-        $this->paginator($response->getTotalResults());
         $items = $response->getContent();
+
+        if(!empty($query['model']) && $query['model'] == 'json'){
+            return new JsonModel([
+                'browse' => $browse,
+                'response' => $response,
+            ]);
+        }
+        $this->paginator($response->getTotalResults());
+        $template_path = $this->getBrowseTemplatePath();
+        $view = new ViewModel;
         $view->setVariable('query', $query);
         $view->setVariable('site', $site);
         $view->setVariable('items', $items);
         $view->setVariable('itemSet', $itemSet);
         $view->setVariable('resources', $items);
-        $view->setVariable('title', $title);
-        $view->setTemplate($this->getSiteSets('crawlersoptimizer_template_path').'/default');
+        $view->setVariable('title', $browse->label());
+        $view->setVariable('template_path', $template_path);
+        $view->setTemplate($template_path.'/default');
         return $view;
 
     }
 
-    private function valuesItemsView($query = [], $title, $properties = False)
+    private function valuesItemsView($query = [], $browse)
     {
 
-        if(!empty($properties)){
+        $content = $browse->content();
+                // if(!empty($content['properities'])){
+                //     $properies = $content['properities'];
+                // }
+        // if(!empty($content['sort_by'])){
+        //     $query['sort_by_default'] = $content['sort_by'];
+        // }
+        // if(!empty($content['sort_order'])){
+        //     $query['sort_order_default'] = $content['sort_order'];                    
+        // }
+
+        if(!empty($content['property'])){
             $this->browse()->setDefaults('items');
-
             $easyMeta = $this->easyMeta();
-
             $site = $this->currentSite();
-
-            $query['sort_by'] = $properties;
-
+            $query['sort_by'] = $content['property'];
+            if(empty($query['per_page'])){
+                $sitePerPage = $this->getSiteSets('pagination_per_page');
+                $perPage = $this->getSets('pagination_per_page');
+                if(!empty($sitePerPage)){
+                    $query['per_page'] = $sitePerPage;
+                }elseif(!empty($perPage)){
+                    $query['per_page'] = $perPage;
+                }else{
+                    $query['per_page'] = 25;
+                }
+            }
             $query['site_id'] = $site->id();
             if ($this->siteSettings()->get('browse_attached_items', false)) {
                 $query['site_attachments_only'] = true;
             }
-
             if(!isset($query['sort_order'])) {
-                $query['sort_order'] = $query['sort_order_default'];
+                $query['sort_order'] = $content['sort_order'];
             }
 
             $itemSet = Null;
@@ -187,27 +203,33 @@ class BrowseController extends AbstractActionController
                 $query['item_set_id'] = $itemSetId;
             }
 
-
-            $propertyIds = $easyMeta->propertyIds($properties);
+            $propertyIds = $easyMeta->propertyIds($content['property']);
 
             $response = $this->listDataForProperties($propertyIds, $query);
             // $response = $this->api()->search('items', $query);
             $this->paginator($response['total']);
-            // $items = $response->getContent();
-            // return new JsonModel([
-            //     'propertyIds' => $propertyIds,
-            //     'response' => $response,
-            // ]);
+            if(!empty($query['model']) && $query['model'] == 'json'){
+                return new JsonModel([
+                    'browse' => $browse,
+                    'propertyIds' => $propertyIds,
+                    'response' => $response,
+                ]);
+            }
 
+            $template_path = $this->getBrowseTemplatePath();
+            $settings['alphabet_cyrillic'] = mb_str_split($this->getSets('crawlersoptimizer_alphabet_cyrillic'));
             $view = new ViewModel;
             $view->setVariable('query', $query);
             $view->setVariable('site', $site);
             $view->setVariable('values', $response['content']);
+            $view->setVariable('counts', $response['counts']);
+            $view->setVariable('settings', $settings);
             $view->setVariable('itemSet', $itemSet);
-            $view->setVariable('properties', $properties);
+            $view->setVariable('property', $content['property']);
             $view->setVariable('propertyIds', $propertyIds);
-            $view->setVariable('title', $title);
-            $view->setTemplate($this->getSiteSets('crawlersoptimizer_template_path').'/values');
+            $view->setVariable('title', $browse->label());
+            $view->setVariable('template_path', $template_path);
+            $view->setTemplate($template_path.'/values');
             return $view;
 
         }else{
@@ -222,7 +244,7 @@ class BrowseController extends AbstractActionController
      *
      * @param int[] $propertyIds
      */
-    protected function listDataForProperties(array $propertyIds, array $query)
+    private function listDataForProperties(array $propertyIds, array $query)
     {
         if (empty($propertyIds)) {
             return [];
@@ -273,59 +295,31 @@ class BrowseController extends AbstractActionController
         }
         $mainTypesString = count($mainTypes) === 1 ? reset($mainTypes) : 'COALESCE(' . implode(', ', $mainTypes) . ')';
 
-        // } elseif (!empty($this->optionsCurrent['first_digits'])) {
-        //     // Extract first digits (year) from values like "2014-10-12" -> "2014".
-        //     // For negative years like "-500-10-12", we need special handling since
-        //     // SUBSTRING_INDEX("-500-10-12", "-", 1) returns empty string.
-        //     // Filter to only include values starting with digits or minus sign.
-        //     $yearExpr = "CASE WHEN $mainTypesString LIKE '-%' "
-        //         . "THEN -1 * CAST(SUBSTRING_INDEX(SUBSTRING($mainTypesString, 2), '-', 1) AS SIGNED) "
-        //         . "ELSE CAST(SUBSTRING_INDEX($mainTypesString, '-', 1) AS SIGNED) END";
-        //     $firstDigitsN = is_int($this->optionsCurrent['first_digits'])
-        //         ? $this->optionsCurrent['first_digits'] : 0;
-        //     if ($firstDigitsN >= 1) {
-        //         // Truncate to N leading digits, preserving sign for negative years.
-        //         $firstDigitsExpr = "CASE WHEN ($yearExpr) < 0 "
-        //             . "THEN -1 * CAST(LEFT(CAST(-1 * ($yearExpr) AS CHAR), $firstDigitsN) AS SIGNED) "
-        //             . "ELSE CAST(LEFT(CAST(($yearExpr) AS CHAR), $firstDigitsN) AS SIGNED) END";
-        //     } else {
-        //         $firstDigitsExpr = $yearExpr;
-        //     }
-        //     if ($this->optionsCurrent['locale']) {
-        //         $qb
-        //             ->select(
-        //                 $val = $this->supportAnyValue
-        //                     ? "ANY_VALUE($firstDigitsExpr) AS val"
-        //                     : "$firstDigitsExpr AS val"
-        //             )
-        //             ->andWhere($expr->in('value.lang', ':locales'))
-        //             ->andWhere("$mainTypesString REGEXP '^-?[0-9]'")
-        //             ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY)
-        //         ;
-        //     } else {
-        //         $qb
-        //             ->select(
-        //                 $val = $this->supportAnyValue
-        //                     ? "ANY_VALUE($firstDigitsExpr) AS val"
-        //                     : "$firstDigitsExpr AS val"
-        //             )
-        //             ->andWhere("$mainTypesString REGEXP '^-?[0-9]'")
-        //         ;
-        //     }
-        // } else {
-            // if (!empty($this->optionsCurrent['locale'])) {
-            //     $qb->select($val = 'value.value AS val')
-            //         ->andWhere($expr->in('value.lang', ':locales'))
-            //         ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
-            // } else {
-                $qb->select("$mainTypesString AS val");
-            // }
-        // }
+        $countsTypesString = count($mainTypes) === 1 ? reset($mainTypes) : 'UPPER(COALESCE( LEFT(TRIM(' . implode('), 1), LEFT(TRIM(', $mainTypes) . '), 1)))';
 
         $countColumn = $needsResourceJoin ? 'resource.id' : 'value.resource_id';
+
+        $countsQb = clone $qb;
+
+        $countsQb->select("$countsTypesString AS val");
+        $countsQb->addSelect("COUNT(value.value) AS total");
+        $r['counts'] = $countsQb->execute()->fetchAllAssociative();
+
+        // if (!empty($this->optionsCurrent['locale'])) {
+        //     $qb->select($val = 'value.value AS val')
+        //         ->andWhere($expr->in('value.lang', ':locales'))
+        //         ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
+        // } else {
+            $qb->select("$mainTypesString AS val");
+        // }
+
+        if(!empty($query['begin'])){
+            $qb->andWhere($expr->like('value.value', "'{$query['begin']}%'"));
+        }
+
+        $countQb = clone $qb;       
         $qb->addSelect("COUNT($countColumn) AS total");
         
-        $countQb = clone $qb;
         $contentCount = $countQb->execute()->fetchAllAssociative();
         $r['total'] = count($contentCount);
     
@@ -333,8 +327,14 @@ class BrowseController extends AbstractActionController
         $this->limitQuery($qb, $query);
         // $r['maxResults'] = $qb->getMaxResults();
         // $r['firstResult'] = $qb->getFirstResult();
+        
         $r['content'] = $qb->execute()->fetchAllAssociative();
 
+        if($this->isAppDevMode()){
+            $r['counts_SQL'] = $countsQb->getSQL();
+            $r['total_SQL'] = $countQb->getSQL();
+            $r['content_SQL'] = $qb->getSQL();
+        }
         return $r;
 
     }
@@ -342,12 +342,12 @@ class BrowseController extends AbstractActionController
     public function limitQuery(QueryBuilder $qb, array $query)
     {
 
-        $query['limit'] = $query['per_page'] = 25;
+        $query['limit'] = $query['per_page'];
         if(empty($query['page'])){
             $query['page'] = 1;
             $query['offset'] = 0;
         }else{
-            $query['offset'] = $query['page'] * $query['limit'];
+            $query['offset'] = intval($query['page']) * intval($query['limit']);
         }       
 
         if (is_numeric($query['page'])) {

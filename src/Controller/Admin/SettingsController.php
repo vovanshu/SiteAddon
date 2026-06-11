@@ -63,22 +63,164 @@ class SettingsController extends AbstractActionController
 
     }
 
+    public function cleanerCacheAction()
+    {
+
+        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
+            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
+            $cache->cleanerCache();
+        }else{
+            $message = new Message(
+                'Update Locale template not allowed.' // @translate
+            );
+            $this->messenger()->addError($message);
+        }
+        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
+
+    }
+
     public function editAction()
     {
 
         $form = $this->getForm(Form::class);
 
         $form->add([
-            'name' => 'crawlersoptimizer_enable',
+            'name' => 'crawlersoptimizer_in_global_settings',
             'type' => 'checkbox',
             'options' => [
-                'label' => 'Enable', // @translate
+                'label' => 'Reconfigure in Global Settings', // @translate
                 'checked_value' => 'true',
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_enable',
-                'value' => $this->getSets('crawlersoptimizer_enable')
+                'id' => 'crawlersoptimizer_in_global_settings',
+                'value' => $this->getSets('crawlersoptimizer_in_global_settings')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_in_site_settings',
+            'type' => 'checkbox',
+            'options' => [
+                'label' => 'Reconfigure in Site Settings', // @translate
+                'checked_value' => 'true',
+                'unchecked_value' => 'false',
+            ],
+            'attributes' => [
+                'id' => 'crawlersoptimizer_in_site_settings',
+                'value' => $this->getSets('crawlersoptimizer_in_site_settings')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_browse_enable',
+            'type' => 'checkbox',
+            'options' => [
+                'label' => 'Browse Enable', // @translate
+                'checked_value' => 'true',
+                'unchecked_value' => 'false',
+            ],
+            'attributes' => [
+                'id' => 'crawlersoptimizer_browse_enable',
+                'value' => $this->getSets('crawlersoptimizer_browse_enable')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_template_path',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Browse template path', // @translate
+                'info' => '', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('crawlersoptimizer_browse_template_path'),
+                'id' => 'crawlersoptimizer_template_path',
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_cache_enable',
+            'type' => 'checkbox',
+            'options' => [
+                'label' => 'Cache Enable', // @translate
+                'checked_value' => 'true',
+                'unchecked_value' => 'false',
+            ],
+            'attributes' => [
+                'id' => 'crawlersoptimizer_cache_enable',
+                'value' => $this->getSets('crawlersoptimizer_cache_enable')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_cache_ttl',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Cache TTL', // @translate
+                'info' => 'If set 0 then disabled, set in seconds', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('crawlersoptimizer_cache_ttl'),
+                'id' => 'crawlersoptimizer_cache_ttl',
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_cache_timeout_cleaner',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Cache timeout cleaner', // @translate
+                'info' => 'If set 0 then disabled, set in seconds', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('crawlersoptimizer_cache_timeout_cleaner'),
+                'id' => 'crawlersoptimizer_cache_timeout_cleaner',
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_schema_enable',
+            'type' => 'checkbox',
+            'options' => [
+                'label' => 'Schema Enable', // @translate
+                'checked_value' => 'true',
+                'unchecked_value' => 'false',
+            ],
+            'attributes' => [
+                'id' => 'crawlersoptimizer_schema_enable',
+                'value' => $this->getSets('crawlersoptimizer_schema_enable')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_useragent_enable',
+            'type' => 'checkbox',
+            'options' => [
+                'label' => 'User Agent Enable', // @translate
+                'checked_value' => 'true',
+                'unchecked_value' => 'false',
+            ],
+            'attributes' => [
+                'id' => 'crawlersoptimizer_useragent_enable',
+                'value' => $this->getSets('crawlersoptimizer_useragent_enable')
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'crawlersoptimizer_alphabet_cyrillic',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Alphabet cyrillic for property values Browse', // @translate
+                'info' => '', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('crawlersoptimizer_alphabet_cyrillic'),
+                'id' => 'crawlersoptimizer_alphabet_cyrillic',
             ],
         ]);
 
@@ -257,11 +399,12 @@ class SettingsController extends AbstractActionController
             if(!empty($value)){
                 if(is_array($value)){
                     $value = json_encode($value);
+                    $value = addslashes($value);
                 }elseif(is_string($value)){
                     $value = strtr($value, ["\r"=> '\r', "\n"=> '\n']);
+                    $value = addslashes($value);
                     $value = '"'.$value.'"';
                 }
-                $value = addslashes($value);
                 $result .= "DELETE FROM `setting` WHERE `id` = '$name';\n";
                 $result .= "INSERT INTO setting VALUES('$name', '$value');\n";
                 $totalCount['Settings'] = $oi;
