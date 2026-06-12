@@ -76,7 +76,7 @@ class CacheStorageFileSystem extends AbstractPlugin
         $params = [
             'action' => 'put',
             'filename' => $filename,
-            'content' => $content
+            'content' => $this->minifyHtml($content)
         ];
         $jobDispatcher->dispatch(\CrawlersOptimizer\Job\CacheStorageFileSystem::class, $params);
 
@@ -102,12 +102,9 @@ class CacheStorageFileSystem extends AbstractPlugin
         $last = $this->getSets('crawlersoptimizer_cache_last_cleaned');
         $current = date('U');
         if($timeout > 0 && $last + $timeout < $current){
-            $params = [
-                'action' => 'purge'
-            ];
             if($last > 0){
                 $jobDispatcher = $this->getServiceLocator()->get('Omeka\JobDispatcher');
-                $jobDispatcher->dispatch(\CrawlersOptimizer\Job\CacheStorageFileSystem::class, $params);
+                $jobDispatcher->dispatch(\CrawlersOptimizer\Job\CacheStorageFileSystem::class, ['action' => 'purge']);
             }
             $this->setSets('crawlersoptimizer_cache_last_cleaned', $current);
         }
@@ -134,6 +131,32 @@ class CacheStorageFileSystem extends AbstractPlugin
         }
         return $r;
 
+    }
+
+    public function minifyHtml(string $html): string {
+        // 1. Видаляємо HTML-коментарі (крім conditional comments для IE, якщо вони ще десь є)
+        // $html = preg_replace('/<!--(?!\s*\[if[^\]]*\]).*?-->/s', '', $html);
+
+        // 2. Тимчасово захищаємо вміст <pre> та <textarea>, щоб не порушити переноси рядків
+        // $placeholders = [];
+        // $html = preg_replace_callback('/<(textarea|pre)\b[^>]*>.*?<\/\1>/si', function($matches) use (&$placeholders) {
+        //     $placeholder = '___PLACEHOLDER_' . count($placeholders) . '___';
+        //     $placeholders[$placeholder] = $matches[0];
+        //     return $placeholder;
+        // }, $html);
+
+        // 3. Зменшуємо послідовності пробілів, табуляцій та переносів до одного пробілу
+        // $html = preg_replace('/\s+/', ' ', $html);
+
+        // 4. Видаляємо пробіли між тегами (опціонально, але сильно стискає)
+        // $html = preg_replace('/>\s+</', '><', $html);
+
+        // 5. Повертаємо назад збережені <pre> та <textarea>
+        // if (!empty($placeholders)) {
+        //     $html = strtr($html, $placeholders);
+        // }
+
+        return trim($html);
     }
 
 }

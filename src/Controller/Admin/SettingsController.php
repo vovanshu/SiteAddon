@@ -66,12 +66,12 @@ class SettingsController extends AbstractActionController
     public function cleanerCacheAction()
     {
 
-        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
+        if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
             $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
-            $cache->cleanerCache();
+            $cache->purgeCache();
         }else{
             $message = new Message(
-                'Update Locale template not allowed.' // @translate
+                'Clieaning cache not allowed.' // @translate
             );
             $this->messenger()->addError($message);
         }

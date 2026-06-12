@@ -273,6 +273,7 @@ return [
             'crawlersoptimizer_cache_excluded' => '/admin
 /api
 /iiif
+/oai
 /login
 /logout
 /forgot-password',

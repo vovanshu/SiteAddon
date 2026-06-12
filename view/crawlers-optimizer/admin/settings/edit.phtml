@@ -4,6 +4,7 @@ $plugins = $this->getHelperPluginManager();
 $translate = $plugins->get('translate');
 $hyperlink = $plugins->get('hyperlink');
 $assetUrl = $plugins->get('assetUrl');
+$CrawlersOptimizer = $this->CrawlersOptimizer();
 
 $this->htmlElement('body')->appendAttribute('class', 'settings edit');
 
@@ -14,10 +15,10 @@ $maintenance = [];
 if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'backups')){
     $maintenance[$translate('Backups')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
 }
-if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctrine')){
+if ($CrawlersOptimizer->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctrine')){
     $maintenance[$translate('Update Doctrine')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'updoctrine']);
 }
-if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
+if ($CrawlersOptimizer->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
     $maintenance[$translate('Update Locale template')] = $this->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'uplocaletpl']);
 }
 if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
