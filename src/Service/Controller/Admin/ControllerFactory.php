@@ -1,5 +1,5 @@
 <?php
-namespace CrawlersOptimizer\Service\Controller\Admin;
+namespace SiteAddon\Service\Controller\Admin;
 
 use Laminas\ServiceManager\Factory\FactoryInterface;
 

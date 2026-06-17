@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Api\Adapter;
+namespace SiteAddon\Api\Adapter;
 
 use Doctrine\ORM\QueryBuilder;
 use Omeka\Api\Adapter\AbstractEntityAdapter;
@@ -8,9 +8,9 @@ use Omeka\Api\Request;
 use Omeka\Entity\EntityInterface;
 use Omeka\Stdlib\ErrorStore;
 use Omeka\Stdlib\Message;
-use CrawlersOptimizer\Api\Representation\BrowsesRepresentation;
-use CrawlersOptimizer\Entity\Browses;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\Api\Representation\BrowsesRepresentation;
+use SiteAddon\Entity\Browses;
+use SiteAddon\TraitGeneral;
 
 class BrowsesAdapter extends AbstractEntityAdapter
 {

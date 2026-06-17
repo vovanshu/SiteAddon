@@ -1,11 +1,11 @@
-Crawlers Optimizer (module for Omeka S)
+Site Addon (module for Omeka S)
 ==========================
 
 
 Installation
 ------------
 
-Uncompress files and rename module folder "CrawlersOptimizer".
+Uncompress files and rename module folder "SiteAddon".
 
 See general end user documentation for [Installing a module].
 
@@ -63,12 +63,12 @@ of the license and that you accept its terms.c
 Copyright
 ---------
 
-* Copyright Volodimir Shumeyko, 2025 (see [vovanshu] on GitHub)
+* Copyright Volodimir Shumeyko, 2026 (see [vovanshu] on GitHub)
 
 
-[RolesManager]: https://github.com/vovanshu/RolesManager
+[SiteAddon]: https://github.com/vovanshu/SiteAddon
 [Omeka S]: https://omeka.org/s
 [Installing a module]: https://omeka.org/s/docs/user-manual/modules/#installing-modules
-[module issues]: https://github.com/vovanshu/RolesManager/issues
+[module issues]: https://github.com/vovanshu/SiteAddon/issues
 [GNU/GPL]: https://www.gnu.org/licenses/gpl-3.0.html
 [vovanshu]: https://github.com/vovanshu "Volodimir Shumeyko"

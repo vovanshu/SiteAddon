@@ -1,6 +1,6 @@
 <?php
 
-namespace CrawlersOptimizer;
+namespace SiteAddon;
 
 trait TraitCommon
 {

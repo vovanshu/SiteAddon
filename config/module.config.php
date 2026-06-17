@@ -2,20 +2,20 @@
 
 /**
  */
-namespace CrawlersOptimizer;
+namespace SiteAddon;
 
 return [
     'permissions' => [
         'classes' => [
-            'crawlersoptimizer' => 'Crawlers Optimizer', // @translate
+            'siteaddon' => 'Crawlers Optimizer', // @translate
         ],
         'labels' => [
             'update_doctrine' => 'Update Doctrine',  // @translate
             'backups' => 'Backups',  // @translate
         ],
         'rules' => [
-            'crawlersoptimizer' => [
-                'CrawlersOptimizer\Controller\Admin\settingsController' => [
+            'siteaddon' => [
+                'SiteAddon\Controller\Admin\settingsController' => [
                     'settings' => [
                         'edit',
                     ],
@@ -56,19 +56,20 @@ return [
         //     'siteSelector' => View\Helper\SiteSelector::class,
         // ],
         'factories' => [
-            'CrawlersOptimizer' => Service\ControllerPlugin\GeneralPluginFactory::class,
+            'SiteAddon' => Service\ControllerPlugin\GeneralPluginFactory::class,
         ],
     ],
     'service_manager' => [
         'factories' => [
-            'CrawlersOptimizer' => Service\ControllerPlugin\GeneralPluginFactory::class,
-            'CacheStorageFileSystem' => Service\ControllerPlugin\CacheStorageFileSystemFactory::class,
+            'SiteAddon' => Service\ControllerPlugin\GeneralPluginFactory::class,
+            // 'CacheStorageFileSystem' => Service\ControllerPlugin\CacheStorageFileSystemFactory::class,
+            'CacheManager' => Service\ControllerPlugin\CacheManagerFactory::class,
         ],
     ],
     'controllers' => [
         'factories' => [
-            'CrawlersOptimizer\Controller\Admin\Settings' => Service\Controller\Admin\SettingsControllerFactory::class,
-            'CrawlersOptimizer\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesFactory::class,
+            'SiteAddon\Controller\Admin\Settings' => Service\Controller\Admin\SettingsControllerFactory::class,
+            'SiteAddon\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesFactory::class,
             Controller\Site\BrowseController::class => Service\Controller\Site\BrowseControllerFactory::class,
         ],
     ],
@@ -89,56 +90,56 @@ return [
     ],
     'navigation_links' => [
         'invokables' => [
-            'CrawlerBrowse' => Site\Navigation\Link\CrawlerBrowse::class,
+            'Browses' => Site\Navigation\Link\Browses::class,
         ],
     ],
     'navigation' => [
-        'AdminGlobal' => [
-            'crawlers-optimizer' => [
-                'label' => 'Crawlers Optimizer', // @translate
-                'route' => 'admin/crawlers-optimizer/default',
+        'AdminModule' => [
+            'site-addon' => [
+                'label' => 'Site Additions', // @translate
+                'route' => 'admin/site-addon/default',
                 'controller' => 'browses',
                 'class' => 'o-icon- fa-cloud-upload-alt',
                 'pages' => [
                     [
                         'label' => 'Browses', // @translate
-                        'route' => 'admin/crawlers-optimizer/default',
+                        'route' => 'admin/site-addon/default',
                         'controller' => 'browses',
                         'action' => 'browse',
-                        'resource' => 'CrawlersOptimizer\Controller\Admin\Browses',
+                        'resource' => 'SiteAddon\Controller\Admin\Browses',
                         'pages' => [
                             [
-                                'route' => 'admin/crawlers-optimizer/default',
+                                'route' => 'admin/site-addon/default',
                                 'controller' => 'browses',
                                 'action' => 'browse',
                                 'visible' => false,
                             ],
                             [
-                                'route' => 'admin/crawlers-optimizer/default',
+                                'route' => 'admin/site-addon/default',
                                 'controller' => 'browses',
                                 'action' => 'add',
                                 'visible' => false,
                             ],
                             [
-                                'route' => 'admin/crawlers-optimizer/id',
+                                'route' => 'admin/site-addon/id',
                                 'controller' => 'browses',
                                 'action' => 'edit',
                                 'visible' => false,
                             ],
                             [
-                                'route' => 'admin/crawlers-optimizer/id',
+                                'route' => 'admin/site-addon/id',
                                 'controller' => 'browses',
                                 'action' => 'delete',
                                 'visible' => false,
                             ],
                             [
-                                'route' => 'admin/crawlers-optimizer/id',
+                                'route' => 'admin/site-addon/id',
                                 'controller' => 'browses',
                                 'action' => 'configure-reader',
                                 'visible' => false,
                             ],
                             [
-                                'route' => 'admin/crawlers-optimizer/id',
+                                'route' => 'admin/site-addon/id',
                                 'controller' => 'browses',
                                 'action' => 'configure-processor',
                                 'visible' => false,
@@ -147,20 +148,20 @@ return [
                     ],
                     [
                         'label' => 'Schema', // @translate
-                        'route' => 'admin/crawlers-optimizer/default',
+                        'route' => 'admin/site-addon/default',
                         'controller' => 'schemas',
                         'action' => 'index',
-                        'resource' => 'CrawlersOptimizer\Controller\Admin\Schemas',
+                        'resource' => 'SiteAddon\Controller\Admin\Schemas',
                     ],
                     [
                         'label' => 'Settings', // @translate
-                        'route' => 'admin/crawlers-optimizer/default',
+                        'route' => 'admin/site-addon/default',
                         'controller' => 'settings',
-                        'resource' => 'CrawlersOptimizer\Controller\Admin\Settings',
+                        'resource' => 'SiteAddon\Controller\Admin\Settings',
                         'visible' => false,
                         'pages' => [
                             [
-                                'route' => 'admin/crawlers-optimizer/default',
+                                'route' => 'admin/site-addon/default',
                                 'controller' => 'settings',
                                 'visible' => false,
                             ],
@@ -174,14 +175,14 @@ return [
         'routes' => [
             'admin' => [
                 'child_routes' => [
-                    'crawlers-optimizer' => [
+                    'site-addon' => [
                         'type' => \Laminas\Router\Http\Literal::class,
                         'options' => [
-                            'route' => '/crawlers-optimizer',
+                            'route' => '/site-addon',
                             'defaults' => [
-                                '__NAMESPACE__' => 'CrawlersOptimizer\Controller\Admin',
+                                '__NAMESPACE__' => 'SiteAddon\Controller\Admin',
                                 '__ADMIN__' => true,
-                                // '__CONTROLLER__' => 'CrawlersOptimizer',
+                                // '__CONTROLLER__' => 'SiteAddon',
                                 'controller' => 'browses',
                                 // 'action' => 'browse',
                             ],
@@ -235,7 +236,7 @@ return [
             ],
             'site' => [
                 'child_routes' => [
-                    'crawlers-optimizer-browse' => [
+                    'site-addon-browse' => [
                         'type' => 'Segment',
                         'options' => [
                             'route' => '/browse[/:action][/:name]',
@@ -244,8 +245,8 @@ return [
                                 'name' => '[a-zA-Z][a-zA-Z0-9_-]*',
                             ],
                             'defaults' => [
-                                '__NAMESPACE__' => 'CrawlersOptimizer\Controller\Site',
-                                '__CONTROLLER__' => 'CrawlersOptimizer',
+                                '__NAMESPACE__' => 'SiteAddon\Controller\Site',
+                                '__CONTROLLER__' => 'SiteAddon',
                                 'controller' => Controller\Site\BrowseController::class,
                                 'action' => 'index',
                             ],
@@ -258,31 +259,35 @@ return [
     ],
     // Don't edit these options here: copy this key in your own omeka config/local.config.php
     // and modify options as you want.
-    'CrawlersOptimizer' => [
+    'SiteAddon' => [
         'debug' => False,
-        'backups' => OMEKA_PATH.'/files/backup/CrawlersOptimizer/',
+        'backups' => OMEKA_PATH.'/files/backup/SiteAddon/',
+        'cache_dir' => OMEKA_PATH.'/cache',
         'settings' => [
-            'crawlersoptimizer_in_global_settings' => 'false',
-            'crawlersoptimizer_in_site_settings' => 'false',
-            'crawlersoptimizer_browse_enable' => 'false',
-            'crawlersoptimizer_cache_enable' => 'false',
-            'crawlersoptimizer_cache_ttl' => 800,
-            'crawlersoptimizer_cache_timeout_cleaner' => 0,
-            'crawlersoptimizer_cache_last_cleaned' => 0,
-            'crawlersoptimizer_cache_storage' => 'CacheStorageFileSystem',
-            'crawlersoptimizer_cache_excluded' => '/admin
+            'siteaddon_in_global_settings' => 'false',
+            'siteaddon_in_site_settings' => 'false',
+            'siteaddon_browse_enable' => 'false',
+            'siteaddon_cache_enable' => 'false',
+            'siteaddon_cache_ttl' => 800,
+            'siteaddon_cache_life_time' => 3600,
+            'siteaddon_cache_driver' => 'files',
+            'siteaddon_cache_namespace' => 'app_cache',
+            'siteaddon_cache_timeout_cleaner' => 0,
+            'siteaddon_cache_last_cleaned' => 0,
+            'siteaddon_cache_excluded' => '/admin
 /api
 /iiif
 /oai
 /login
 /logout
 /forgot-password',
-            'crawlersoptimizer_schema_enable' => 'false',
-            'crawlersoptimizer_useragent_enable' => 'false',
-            // 'crawlersoptimizer_sitemap_enable' => 'false',
-            // 'crawlersoptimizer_domainsite_enable' => 'false',
-            'crawlersoptimizer_browse_template_path' => 'crawlers',
-            'crawlersoptimizer_alphabet_cyrillic' => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
+            'siteaddon_schema_enable' => 'false',
+            // 'siteaddon_sitemap_enable' => 'false',
+            // 'siteaddon_domainsite_enable' => 'false',
+            'siteaddon_browse_template_path' => 'browses',
+            'siteaddon_browse_template_path_mobile' => 'browses',
+            'siteaddon_browse_template_path_bot' => 'browses/bots',
+            'siteaddon_alphabet_cyrillic' => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
         ],
         'browse_types' => [
             'default' => 'General Items list with metadata', // @translate

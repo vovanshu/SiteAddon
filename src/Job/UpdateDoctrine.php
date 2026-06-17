@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Job;
+namespace SiteAddon\Job;
 
 use Omeka\Job\AbstractJob;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 class UpdateDoctrine extends AbstractJob
 {
@@ -15,7 +15,7 @@ class UpdateDoctrine extends AbstractJob
     public function perform(): void
     {
 
-        $moduleName = 'CrawlersOptimizer';
+        $moduleName = 'SiteAddon';
         $modulePath = implode(DIRECTORY_SEPARATOR, [OMEKA_PATH, 'modules', $moduleName]);
         $entityManager = $this->getEntityManager();
         $classMetadatas = $entityManager->getMetadataFactory()->getAllMetadata();

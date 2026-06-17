@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Api\Representation;
+namespace SiteAddon\Api\Representation;
 
 use Omeka\Api\Adapter\AdapterInterface;
 use Omeka\Api\Representation\ResourceReference;

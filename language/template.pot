@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-03 15:43+0300\n"
+"POT-Creation-Date: 2026-06-17 09:17+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,191 +17,175 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: view/crawlers-optimizer/admin/browses/add.phtml:16
-msgid "New role"
+#: src/Site/Navigation/Link/Browses.php:35
+msgid "[Missing Browse]"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/browses/add.phtml:16
-#: view/crawlers-optimizer/admin/browses/edit.phtml:26
-#: view/crawlers-optimizer/admin/browses/edit.phtml:29
-#: view/crawlers-optimizer/admin/browses/import.phtml:17
-#: view/crawlers-optimizer/admin/browses/show.phtml:16
-#: view/crawlers-optimizer/admin/import/browse.phtml:18
-#: view/crawlers-optimizer/admin/import/config.phtml:16
-#: view/crawlers-optimizer/admin/import/import.phtml:17
-#: view/crawlers-optimizer/admin/import/prepare.phtml:16
-msgid "Roles"
+#: view/common/navigation-link-form/browses.phtml:23
+msgid "Browses not found"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/browses/batch-delete-confirm.phtml:12
-#: view/crawlers-optimizer/admin/browses/delete-confirm.phtml:7
-msgid "Delete roles"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/batch-delete-confirm.phtml:13
-#: view/crawlers-optimizer/admin/browses/delete-confirm.phtml:8
-msgid "Are you sure you would like to delete the selected roles?"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/browse.phtml:33
+#: view/site-addon/admin/browses/add.phtml:15
+#: view/site-addon/admin/browses/browse.phtml:33
+#: view/site-addon/admin/browses/edit.phtml:15
 msgid "Browses"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/browses/browse.phtml:66
+#: view/site-addon/admin/browses/batch-delete-confirm.phtml:12
+#: view/site-addon/admin/browses/delete-confirm.phtml:7
+msgid "Delete roles"
+msgstr ""
+
+#: view/site-addon/admin/browses/batch-delete-confirm.phtml:13
+#: view/site-addon/admin/browses/delete-confirm.phtml:8
+msgid "Are you sure you would like to delete the selected roles?"
+msgstr ""
+
+#: view/site-addon/admin/browses/browse.phtml:33
+#: view/site-addon/admin/settings/backuping.phtml:14
+#: view/site-addon/admin/settings/backups.phtml:15
+#: view/site-addon/admin/settings/edit.phtml:29
+#: view/site-addon/admin/settings/restore.phtml:14
+msgid "Crawlers Optimizer"
+msgstr ""
+
+#: view/site-addon/admin/browses/browse.phtml:65
 msgid "There are no browses."
 msgstr ""
 
-#: view/crawlers-optimizer/admin/browses/browse.phtml:99
-#: view/crawlers-optimizer/admin/browses/browse.phtml:100
+#: view/site-addon/admin/browses/browse.phtml:95
+#: view/site-addon/admin/browses/browse.phtml:96
 msgid "Edit name"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/browses/edit.phtml:21
-msgid "Permissions"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/edit.phtml:22
-msgid "No display values"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/edit.phtml:23
-msgid "Hide properties in item form"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/edit.phtml:26
-msgid "Edit role"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/import.phtml:14
-#: view/crawlers-optimizer/admin/import/browse.phtml:15
-#: view/crawlers-optimizer/admin/import/config.phtml:11
-#: view/crawlers-optimizer/admin/import/import.phtml:11
-#: view/crawlers-optimizer/admin/import/prepare.phtml:11
-#: view/crawlers-optimizer/admin/settings/edit.phtml:26
-msgid "Roles Manager"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/import.phtml:25
-#: view/crawlers-optimizer/admin/import/browse.phtml:26
-msgid "Files for importing no found."
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/import.phtml:33
-#: view/crawlers-optimizer/admin/import/browse.phtml:34
-#: view/crawlers-optimizer/admin/settings/backups.phtml:33
-msgid "Actions"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/show-details.phtml:25
-msgid "Count"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/show.phtml:21
-msgid "Back to role list"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/browses/show.phtml:34
+#: view/site-addon/admin/browses/show-details.phtml:16
+#: view/site-addon/admin/browses/show.phtml:31
 msgid "Internal id"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/browse.phtml:54
-#: view/crawlers-optimizer/admin/import/undo-confirm.phtml:6
+#: view/site-addon/admin/browses/show-details.phtml:31
+msgid "Content"
+msgstr ""
+
+#: view/site-addon/admin/browses/show.phtml:17
+msgid "Contract"
+msgstr ""
+
+#: view/site-addon/admin/browses/show.phtml:58
+msgid "Contracts"
+msgstr ""
+
+#: view/site-addon/admin/import/browse.phtml:15
+#: view/site-addon/admin/import/config.phtml:11
+#: view/site-addon/admin/import/import.phtml:11
+#: view/site-addon/admin/import/prepare.phtml:11
+msgid "Roles Manager"
+msgstr ""
+
+#: view/site-addon/admin/import/browse.phtml:18
+#: view/site-addon/admin/import/config.phtml:16
+#: view/site-addon/admin/import/import.phtml:17
+#: view/site-addon/admin/import/prepare.phtml:16
+msgid "Roles"
+msgstr ""
+
+#: view/site-addon/admin/import/browse.phtml:26
+msgid "Files for importing no found."
+msgstr ""
+
+#: view/site-addon/admin/import/browse.phtml:34
+#: view/site-addon/admin/settings/backups.phtml:33
+msgid "Actions"
+msgstr ""
+
+#: view/site-addon/admin/import/browse.phtml:54
+#: view/site-addon/admin/import/undo-confirm.phtml:6
 msgid "Undo import"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/config.phtml:11
+#: view/site-addon/admin/import/config.phtml:11
 msgid "Config for import"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/delete-confirm.phtml:6
+#: view/site-addon/admin/import/delete-confirm.phtml:6
 msgid "Delete file"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/delete-confirm.phtml:7
-#: view/crawlers-optimizer/admin/settings/delete-confirm.phtml:7
+#: view/site-addon/admin/import/delete-confirm.phtml:7
+#: view/site-addon/admin/settings/delete-confirm.phtml:7
 #, php-format
 msgid "Are you sure you would like to delete the file %s?"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/prepare.phtml:11
+#: view/site-addon/admin/import/prepare.phtml:11
 msgid "Prepare for import"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/undo-confirm.phtml:7
+#: view/site-addon/admin/import/undo-confirm.phtml:7
 #, php-format
 msgid "Are you sure you would like to undo import entries from the file %s?"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/import/upload.phtml:6
+#: view/site-addon/admin/import/upload.phtml:6
 msgid "Upload new file"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/backuping.phtml:14
+#: view/site-addon/admin/settings/backuping.phtml:14
 msgid "Backup"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/backuping.phtml:14
-#: view/crawlers-optimizer/admin/settings/backups.phtml:15
-#: view/crawlers-optimizer/admin/settings/restore.phtml:14
-msgid "Crawlers Optimizer"
-msgstr ""
-
-#: view/crawlers-optimizer/admin/settings/backuping.phtml:18
-#: view/crawlers-optimizer/admin/settings/backups.phtml:15
-#: view/crawlers-optimizer/admin/settings/edit.phtml:15
-#: view/crawlers-optimizer/admin/settings/restore.phtml:14
-#: view/crawlers-optimizer/admin/settings/restore.phtml:18
+#: view/site-addon/admin/settings/backuping.phtml:18
+#: view/site-addon/admin/settings/backups.phtml:15
+#: view/site-addon/admin/settings/edit.phtml:16
+#: view/site-addon/admin/settings/restore.phtml:14
+#: view/site-addon/admin/settings/restore.phtml:18
 msgid "Backups"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/backups.phtml:19
+#: view/site-addon/admin/settings/backups.phtml:19
 msgid "Backuping"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/backups.phtml:25
+#: view/site-addon/admin/settings/backups.phtml:25
 msgid "Backups file no found."
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/delete-confirm.phtml:6
+#: view/site-addon/admin/settings/delete-confirm.phtml:6
 msgid "Delete backup"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/details.phtml:5
+#: view/site-addon/admin/settings/details.phtml:5
 msgid "Details backup"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/details.phtml:6
+#: view/site-addon/admin/settings/details.phtml:6
 #, php-format
 msgid "File %s backup content"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/edit.phtml:18
+#: view/site-addon/admin/settings/edit.phtml:19
 msgid "Update Doctrine"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/edit.phtml:21
+#: view/site-addon/admin/settings/edit.phtml:22
 msgid "Update Locale template"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/edit.phtml:32
+#: view/site-addon/admin/settings/edit.phtml:25
+msgid "Cleaner cache"
+msgstr ""
+
+#: view/site-addon/admin/settings/edit.phtml:35
 msgid "Maintenance"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:6
+#: view/site-addon/admin/settings/restore-confirm.phtml:6
 msgid "Restore backup"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:7
+#: view/site-addon/admin/settings/restore-confirm.phtml:7
 #, php-format
 msgid "Are you sure you would like to restore data from file %s?"
-msgstr ""
-
-#: src/Site/Navigation/Link/CrawlerBrowse.php:11
-msgid "Crawler Browse"
-msgstr ""
-
-#: src/Controller/Site/BrowseController.php:226
-msgid "/values"
 msgstr ""
 
 #: src/Controller/Admin/SettingsController.php:31
@@ -221,27 +205,95 @@ msgid "Update Locale template not allowed."
 msgstr ""
 
 #: src/Controller/Admin/SettingsController.php:75
-msgid "Enable"
+msgid "Clearing cache not allowed,."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:94
+#: src/Controller/Admin/SettingsController.php:92
+msgid "Reconfigure in Global Settings"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:106
+msgid "Reconfigure in Site Settings"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:120
+msgid "Browse Enable"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:135
+#: src/Form/SiteSettingsFieldset.php:38 src/Form/SettingsFieldset.php:81
+msgid "Browse template path"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:149
+#: src/Form/SiteSettingsFieldset.php:52 src/Form/SettingsFieldset.php:96
+msgid "Browse template path (Mobile)"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:163
+#: src/Form/SiteSettingsFieldset.php:66 src/Form/SettingsFieldset.php:110
+msgid "Browse template path (Bot)"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:176
+#: src/Form/SettingsFieldset.php:22
+msgid "Cache Enable"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:191
+#: src/Form/SettingsFieldset.php:38
+msgid "Cache TTL"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:192
+#: src/Controller/Admin/SettingsController.php:206
+#: src/Form/SettingsFieldset.php:39 src/Form/SettingsFieldset.php:53
+msgid "If set 0 then disabled, set in seconds"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:205
+#: src/Form/SettingsFieldset.php:52
+msgid "Cache timeout cleaner"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:218
+msgid "Schema Enable"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:233
+msgid "Alphabet cyrillic for property values Browse"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:251
 msgid "Settings save successfully."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:144
+#: src/Controller/Admin/SettingsController.php:301
 msgid "Restore successfully."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:147
+#: src/Controller/Admin/SettingsController.php:304
 msgid "Restore failed!"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:150
+#: src/Controller/Admin/SettingsController.php:307
 msgid "Restore failed - file no found!"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:182
+#: src/Controller/Admin/SettingsController.php:339
 msgid "File backup successfully deleted."
+msgstr ""
+
+#: src/Controller/Admin/Browses.php:78
+msgid "Browse successfully created."
+msgstr ""
+
+#: src/Controller/Admin/Browses.php:119
+msgid "Browse successfully update."
+msgstr ""
+
+#: src/Controller/Admin/Browses.php:161
+msgid "Browse successfully deleted."
 msgstr ""
 
 #: src/TraitModule.php:114 src/TraitModule.php:399
@@ -281,24 +333,16 @@ msgstr ""
 msgid "The directory \"{path}\" is not writeable: {error}."
 msgstr ""
 
-#: src/Form/SiteSettingsFieldset.php:22
-msgid "Crawlers Optimizer enable"
-msgstr ""
-
-#: src/Form/SiteSettingsFieldset.php:37
-msgid "Crawlers Optimizer template path"
+#: src/Form/SiteSettingsFieldset.php:22 src/Form/SettingsFieldset.php:66
+msgid "Browse enable"
 msgstr ""
 
 #: src/Form/SchemaForm.php:54
 msgid "Select roles…"
 msgstr ""
 
-#: src/Form/SchemaForm.php:75 src/Form/BrowseForm.php:69
+#: src/Form/SchemaForm.php:75 src/Form/BrowseForm.php:56
 msgid "Select this if you want contract to be active."
-msgstr ""
-
-#: src/Form/SchemaForm.php:105
-msgid "Content"
 msgstr ""
 
 #: src/Form/SchemaForm.php:117
@@ -306,43 +350,47 @@ msgid "Required inputs"
 msgstr ""
 
 #: src/Form/BrowseForm.php:95
-msgid "Properities"
+msgid "Select property for browse it values."
 msgstr ""
 
-#: src/Api/Adapter/BrowsesAdapter.php:237
+#: src/Api/Adapter/BrowsesAdapter.php:235
 #, php-format
 msgid "The name \"%s\" is already taken."
 msgstr ""
 
-#: src/Api/Adapter/BrowsesAdapter.php:260
+#: src/Api/Adapter/BrowsesAdapter.php:258
 #, php-format
 msgid "The name \"%s\" contains forbidden characters."
 msgstr ""
 
-#: src/Api/Adapter/BrowsesAdapter.php:266
+#: src/Api/Adapter/BrowsesAdapter.php:264
 msgid "A name can’t contain only numbers."
 msgstr ""
 
-#: src/Api/Adapter/BrowsesAdapter.php:274
+#: src/Api/Adapter/BrowsesAdapter.php:271
 msgid "A name cannot be a reserved word."
 msgstr ""
 
-#: src/Api/Adapter/BrowsesAdapter.php:278
-msgid "A role must have a name."
+#: src/Api/Adapter/BrowsesAdapter.php:275
+msgid "A name cannot be empty."
 msgstr ""
 
-#: config/module.config.php:144
+#: config/module.config.php:99
+msgid "Site Additions"
+msgstr ""
+
+#: config/module.config.php:150
 msgid "Schema"
 msgstr ""
 
-#: config/module.config.php:264
+#: config/module.config.php:293
 msgid "General Items list with metadata"
 msgstr ""
 
-#: config/module.config.php:265
+#: config/module.config.php:294
 msgid "List of values"
 msgstr ""
 
-#: view/crawlers-optimizer/admin/settings/restore-confirm.phtml:3
+#: view/site-addon/admin/settings/restore-confirm.phtml:3
 msgid "Confirm restore"
 msgstr ""

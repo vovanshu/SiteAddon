@@ -1,9 +1,9 @@
 <?php
-namespace CrawlersOptimizer\Service\Form;
+namespace SiteAddon\Service\Form;
 
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Interop\Container\ContainerInterface;
-// use CrawlersOptimizer\Form\BrowseForm;
+// use SiteAddon\Form\BrowseForm;
 
 class FormFactory implements FactoryInterface
 {

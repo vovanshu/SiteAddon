@@ -1,18 +1,18 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Entity;
+namespace SiteAddon\Entity;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Omeka\Entity\AbstractEntity;
 
 /**
- * A table with the name `crawlers_optimizer_browse` may create an issue in Doctrine 2, so "crawlers_optimizer_browse"
+ * A table with the name `site_addon_browse` may create an issue in Doctrine 2, so "site_addon_browse"
  * is used to avoid quoting all queries.
  *
  * @Entity
  * @Table(
- *     name="`crawlers_optimizer_browse`"
+ *     name="`site_addon_browse`"
  * )
  */
 class Browses extends AbstractEntity

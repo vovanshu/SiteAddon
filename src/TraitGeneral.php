@@ -1,11 +1,14 @@
 <?php
 
-namespace CrawlersOptimizer;
+namespace SiteAddon;
 
 require_once __DIR__ . '/TraitCommon.php';
 
 use Omeka\Permissions\Acl;
-use CrawlersOptimizer\TraitCommon;
+use DeviceDetector\ClientHints;
+use DeviceDetector\DeviceDetector;
+use DeviceDetector\Parser\Device\AbstractDeviceParser;
+use SiteAddon\TraitCommon;
 
 trait TraitGeneral
 {
@@ -27,10 +30,18 @@ trait TraitGeneral
     public function getBrowseTemplatePath()
     {
 
-        $global = $this->getSets('crawlersoptimizer_browse_template_path');
+        $UA = $this->getUserAgent();
+        if($UA->isBot()){
+            $name = 'siteaddon_browse_template_path_bot';
+        }elseif($UA->isMobile()){
+            $name = 'siteaddon_browse_template_path_mobile';
+        }else{
+            $name = 'siteaddon_browse_template_path';
+        }
+        $global = $this->getSets($name);
         $slug = $this->getStatus()->getRouteParam('site-slug');
         $siteID = $this->getSiteID($slug);
-        return $this->getSiteSettings()->get('crawlersoptimizer_browse_template_path', $global, $siteID);
+        return $this->getSiteSettings()->get($name, $global, $siteID);
 
     }
 
@@ -44,6 +55,18 @@ trait TraitGeneral
             return $this->getSiteSettings()->get($name, $global, $siteID);
         }
         return $global;
+
+    }
+
+    public function getUserAgent()
+    {
+
+        AbstractDeviceParser::setVersionTruncation(AbstractDeviceParser::VERSION_TRUNCATION_NONE);
+        $userAgent = $_SERVER['HTTP_USER_AGENT'];
+        $clientHints = ClientHints::factory($_SERVER);
+        $rc = new DeviceDetector($userAgent, $clientHints);
+        $rc->parse();
+        return $rc;
 
     }
 

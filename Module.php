@@ -1,13 +1,15 @@
 <?php declare(strict_types=1);
 /*
- * CrawlersOptimizer
+ * SiteAddon
  *
  *
  * @copyright Volodimir Shumeyko, 2026
  * @license 
  *
  */
-namespace CrawlersOptimizer;
+namespace SiteAddon;
+
+require __DIR__ . '/vendor/autoload.php';
 
 require_once __DIR__ . '/src/TraitGeneral.php';
 require_once __DIR__ . '/src/TraitModule.php';
@@ -20,11 +22,11 @@ use Laminas\Mvc\MvcEvent;
 use Omeka\Module\AbstractModule;
 use Omeka\Permissions\Acl;
 use Omeka\Api\Representation\UserRepresentation;
-use CrawlersOptimizer\TraitGeneral;
-use CrawlersOptimizer\TraitModule;
+use SiteAddon\TraitGeneral;
+use SiteAddon\TraitModule;
 
 /**
- * CrawlersOptimizer
+ * SiteAddon
  *
  */
 class Module extends AbstractModule
@@ -45,13 +47,13 @@ class Module extends AbstractModule
         $eventManager = $application->getEventManager();
         $eventManager->attach(
             MvcEvent::EVENT_ROUTE,
-            [$this, 'serveCache'],
+            [$this, 'cacheGet'],
             1000
         );
 
         $eventManager->attach(
             MvcEvent::EVENT_FINISH,
-            [$this, 'saveCache'],
+            [$this, 'cacheSet'],
             -1000
         );
 
@@ -64,7 +66,7 @@ class Module extends AbstractModule
     {
 
         $resources = [
-            'CrawlersOptimizer\Controller\Admin\Settings',
+            'SiteAddon\Controller\Admin\Settings',
         ];
 
         $this->getAcl()->deny(
@@ -92,7 +94,7 @@ class Module extends AbstractModule
         );
         $this->getAcl()->allow(
             null,
-            ['CrawlersOptimizer\Api\Adapter\BrowsesAdapter'],
+            ['SiteAddon\Api\Adapter\BrowsesAdapter'],
             ['search', 'read']
         );
 
@@ -101,14 +103,14 @@ class Module extends AbstractModule
     public function getConfigForm(PhpRenderer $renderer)
     {
 
-        return $this->redirecToURL($renderer->url('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']));
+        return $this->redirecToURL($renderer->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']));
 
     }
 
-    public function serveCache(MvcEvent $event)
+    public function cacheGet(MvcEvent $event)
     {
 
-        if($this->getSets('crawlersoptimizer_cache_enable') == 'true'){          
+        if($this->getSets('siteaddon_cache_enable') == 'true'){          
             $request = $event->getRequest();
             if (!$request instanceof \Laminas\Http\Request) {
                 return;
@@ -116,8 +118,9 @@ class Module extends AbstractModule
             if (!$request->isGet()) {
                 return;
             }
-            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
-            $html = $cache->getCache($request);
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
+            $html = $cache->get($cache->prepCacheKey($request));
             if ($html) {
                 $response = $event->getResponse();
                 $response->setContent($html);
@@ -128,10 +131,10 @@ class Module extends AbstractModule
 
     }
 
-    public function saveCache(MvcEvent $event)
+    public function cacheSet(MvcEvent $event)
     {
 
-        if($this->getSets('crawlersoptimizer_cache_enable') == 'true'){
+        if($this->getSets('siteaddon_cache_enable') == 'true'){
             $request = $event->getRequest();
             if (!$request instanceof \Laminas\Http\Request) {
                 return;
@@ -139,7 +142,7 @@ class Module extends AbstractModule
             if (!$request->isGet()) {
                 return;
             }
-            $excluded = $this->getItSets('crawlersoptimizer_cache_excluded');
+            $excluded = $this->getItSets('siteaddon_cache_excluded');
             $excluded = $this->stringToList($excluded);
             $path = $request->getUri()->getPath();
             foreach ($excluded as $prefix) {
@@ -147,6 +150,7 @@ class Module extends AbstractModule
                     return;
                 }
             }
+            $tags = ['page'] + explode('/', $path);
             $response = $event->getResponse();
             if ($response->getStatusCode() !== 200) {
                 return;
@@ -155,8 +159,11 @@ class Module extends AbstractModule
             if (!$html) {
                 return;
             }
-            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
-            $cache->putCache($request, $html);
+            
+            // $cache = $this->getServiceLocator()->get($this->getSets('siteaddon_cache_storage'));
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $cache->set($cache->getCacheKey(), $html, intval($this->getSets('siteaddon_cache_ttl')), $tags);
+            // $cache->putCache($request, $html);
             $cache->cleanerCache();
         }
 
@@ -184,13 +191,13 @@ class Module extends AbstractModule
         );
 
         $sharedEventManager->attach(
-            \Omeka\Form\SettingsForm::class,
+            \Omeka\Form\SettingForm::class,
             'form.add_elements',
             [$this, 'appendFieldsSettings']
         );
 
         $sharedEventManager->attach(
-            \Omeka\Form\SettingsForm::class,
+            \Omeka\Form\SettingForm::class,
             'form.add_input_filters',
             [$this, 'handleSettingsFilters']
         );
@@ -271,19 +278,19 @@ class Module extends AbstractModule
     public function appendFieldsSettings(Event $event): void
     {
 
-        if($this->getSets('crawlersoptimizer_in_global_settings') == 'true'){
+        // if($this->getSets('siteaddon_in_global_settings') == 'true'){
             $fieldset = new Form\SettingsFieldset;
             $fieldset->setServiceLocator($this->getServiceLocator());
             $fieldset->addFields($event->getTarget());
             $this->memFilterAllowEmpty($fieldset->memFilterAllowEmpty());
-        }
+        // }
 
     }
 
     public function appendFieldsSiteSettings(Event $event): void
     {
 
-        if($this->getSets('crawlersoptimizer_in_site_settings') == 'true'){
+        if($this->getSets('siteaddon_in_site_settings') == 'true'){
             $fieldset = new Form\SiteSettingsFieldset;
             $fieldset->setServiceLocator($this->getServiceLocator());
             $fieldset->addFields($event->getTarget());

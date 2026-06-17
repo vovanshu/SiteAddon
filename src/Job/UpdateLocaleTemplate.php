@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Job;
+namespace SiteAddon\Job;
 
 use Omeka\Job\AbstractJob;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 class UpdateLocaleTemplate extends AbstractJob
 {
@@ -15,7 +15,7 @@ class UpdateLocaleTemplate extends AbstractJob
     public function perform(): void
     {
 
-        $moduleName = 'CrawlersOptimizer';
+        $moduleName = 'SiteAddon';
         try {
             $this->getLogger()->notice('Create locale template for module '.$moduleName);
             $result = system(('gulp i18n:module:template --module '.$moduleName));

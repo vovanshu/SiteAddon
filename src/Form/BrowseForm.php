@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Form;
+namespace SiteAddon\Form;
 
 use Laminas\Form\Element;
 use Laminas\Form\Form;
@@ -10,7 +10,7 @@ use Laminas\EventManager\EventManagerAwareTrait;
 use Laminas\EventManager\Event;
 // use Omeka\Permissions\Acl;
 use Omeka\Form\Element\PropertySelect;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 class BrowseForm extends Form
 {

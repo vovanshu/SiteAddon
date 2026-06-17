@@ -1,7 +1,7 @@
 <?php
-namespace CrawlersOptimizer\Service\Controller\Site;
+namespace SiteAddon\Service\Controller\Site;
 
-use CrawlersOptimizer\Controller\Site\BrowseController;
+use SiteAddon\Controller\Site\BrowseController;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 class BrowseControllerFactory implements FactoryInterface

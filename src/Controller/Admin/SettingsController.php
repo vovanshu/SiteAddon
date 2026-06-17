@@ -1,5 +1,5 @@
 <?php declare(strict_types=1);
-namespace CrawlersOptimizer\Controller\Admin;
+namespace SiteAddon\Controller\Admin;
 
 use Laminas\Mvc\Controller\AbstractActionController;
 use Laminas\View\Model\JsonModel;
@@ -7,7 +7,7 @@ use Laminas\View\Model\ViewModel;
 use Laminas\Form\Form;
 use Omeka\Form\ConfirmForm;
 use Omeka\Stdlib\Message;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 class SettingsController extends AbstractActionController
 {
@@ -22,11 +22,11 @@ class SettingsController extends AbstractActionController
     public function updoctrineAction()
     {
 
-        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'updoctrine')){
+        if ($this->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'updoctrine')){
             $params = [
                 'process' => 'UpdateDoctrine',
             ];
-            $this->jobDispatcher()->dispatch(\CrawlersOptimizer\Job\UpdateDoctrine::class, $params);
+            $this->jobDispatcher()->dispatch(\SiteAddon\Job\UpdateDoctrine::class, $params);
             $message = new Message(
                 'Update Doctrine Module add to Jobs.' // @translate
             );
@@ -37,18 +37,18 @@ class SettingsController extends AbstractActionController
             );
             $this->messenger()->addError($message);
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']);
 
     }
 
     public function uplocaletplAction()
     {
 
-        if ($this->isAppDevMode() && $this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'uplocaletpl')){
+        if ($this->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'uplocaletpl')){
             $params = [
                 'process' => 'UpdateLocaleTemplate',
             ];
-            $this->jobDispatcher()->dispatch(\CrawlersOptimizer\Job\UpdateLocaleTemplate::class, $params);
+            $this->jobDispatcher()->dispatch(\SiteAddon\Job\UpdateLocaleTemplate::class, $params);
             $message = new Message(
                 'Update Locale template add to Jobs.' // @translate
             );
@@ -59,23 +59,24 @@ class SettingsController extends AbstractActionController
             );
             $this->messenger()->addError($message);
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']);
 
     }
 
     public function cleanerCacheAction()
     {
 
-        if ($this->userIsAllowed('CrawlersOptimizer\Controller\Admin\Settings', 'cleaner-cache')){
-            $cache = $this->getServiceLocator()->get($this->getSets('crawlersoptimizer_cache_storage'));
-            $cache->purgeCache();
+        if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'cleaner-cache')){
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
+            $cache->clear();
         }else{
             $message = new Message(
-                'Clieaning cache not allowed.' // @translate
+                'Clearing cache not allowed,.' // @translate
             );
             $this->messenger()->addError($message);
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'edit']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']);
 
     }
 
@@ -85,7 +86,7 @@ class SettingsController extends AbstractActionController
         $form = $this->getForm(Form::class);
 
         $form->add([
-            'name' => 'crawlersoptimizer_in_global_settings',
+            'name' => 'siteaddon_in_global_settings',
             'type' => 'checkbox',
             'options' => [
                 'label' => 'Reconfigure in Global Settings', // @translate
@@ -93,13 +94,13 @@ class SettingsController extends AbstractActionController
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_in_global_settings',
-                'value' => $this->getSets('crawlersoptimizer_in_global_settings')
+                'id' => 'siteaddon_in_global_settings',
+                'value' => $this->getSets('siteaddon_in_global_settings')
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_in_site_settings',
+            'name' => 'siteaddon_in_site_settings',
             'type' => 'checkbox',
             'options' => [
                 'label' => 'Reconfigure in Site Settings', // @translate
@@ -107,13 +108,13 @@ class SettingsController extends AbstractActionController
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_in_site_settings',
-                'value' => $this->getSets('crawlersoptimizer_in_site_settings')
+                'id' => 'siteaddon_in_site_settings',
+                'value' => $this->getSets('siteaddon_in_site_settings')
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_browse_enable',
+            'name' => 'siteaddon_browse_enable',
             'type' => 'checkbox',
             'options' => [
                 'label' => 'Browse Enable', // @translate
@@ -121,13 +122,13 @@ class SettingsController extends AbstractActionController
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_browse_enable',
-                'value' => $this->getSets('crawlersoptimizer_browse_enable')
+                'id' => 'siteaddon_browse_enable',
+                'value' => $this->getSets('siteaddon_browse_enable')
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_template_path',
+            'name' => 'siteaddon_browse_template_path',
             'type' => 'text',
             'options' => [
                 'element_group' => 'search',
@@ -135,13 +136,41 @@ class SettingsController extends AbstractActionController
                 'info' => '', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSets('crawlersoptimizer_browse_template_path'),
-                'id' => 'crawlersoptimizer_template_path',
+                'value' => $this->getSets('siteaddon_browse_template_path'),
+                'id' => 'siteaddon_browse_template_path',
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_cache_enable',
+            'name' => 'siteaddon_browse_template_path_mobile',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Browse template path (Mobile)', // @translate
+                'info' => '', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_browse_template_path_mobile'),
+                'id' => 'siteaddon_browse_template_path_mobile',
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'siteaddon_browse_template_path_bot',
+            'type' => 'text',
+            'options' => [
+                'element_group' => 'search',
+                'label' => 'Browse template path (Bot)', // @translate
+                'info' => '', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_browse_template_path_bot'),
+                'id' => 'siteaddon_browse_template_path_bot',
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'siteaddon_cache_enable',
             'type' => 'checkbox',
             'options' => [
                 'label' => 'Cache Enable', // @translate
@@ -149,13 +178,13 @@ class SettingsController extends AbstractActionController
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_cache_enable',
-                'value' => $this->getSets('crawlersoptimizer_cache_enable')
+                'id' => 'siteaddon_cache_enable',
+                'value' => $this->getSets('siteaddon_cache_enable')
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_cache_ttl',
+            'name' => 'siteaddon_cache_ttl',
             'type' => 'text',
             'options' => [
                 'element_group' => 'search',
@@ -163,13 +192,13 @@ class SettingsController extends AbstractActionController
                 'info' => 'If set 0 then disabled, set in seconds', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSets('crawlersoptimizer_cache_ttl'),
-                'id' => 'crawlersoptimizer_cache_ttl',
+                'value' => $this->getSets('siteaddon_cache_ttl'),
+                'id' => 'siteaddon_cache_ttl',
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_cache_timeout_cleaner',
+            'name' => 'siteaddon_cache_timeout_cleaner',
             'type' => 'text',
             'options' => [
                 'element_group' => 'search',
@@ -177,13 +206,13 @@ class SettingsController extends AbstractActionController
                 'info' => 'If set 0 then disabled, set in seconds', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSets('crawlersoptimizer_cache_timeout_cleaner'),
-                'id' => 'crawlersoptimizer_cache_timeout_cleaner',
+                'value' => $this->getSets('siteaddon_cache_timeout_cleaner'),
+                'id' => 'siteaddon_cache_timeout_cleaner',
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_schema_enable',
+            'name' => 'siteaddon_schema_enable',
             'type' => 'checkbox',
             'options' => [
                 'label' => 'Schema Enable', // @translate
@@ -191,27 +220,13 @@ class SettingsController extends AbstractActionController
                 'unchecked_value' => 'false',
             ],
             'attributes' => [
-                'id' => 'crawlersoptimizer_schema_enable',
-                'value' => $this->getSets('crawlersoptimizer_schema_enable')
+                'id' => 'siteaddon_schema_enable',
+                'value' => $this->getSets('siteaddon_schema_enable')
             ],
         ]);
 
         $form->add([
-            'name' => 'crawlersoptimizer_useragent_enable',
-            'type' => 'checkbox',
-            'options' => [
-                'label' => 'User Agent Enable', // @translate
-                'checked_value' => 'true',
-                'unchecked_value' => 'false',
-            ],
-            'attributes' => [
-                'id' => 'crawlersoptimizer_useragent_enable',
-                'value' => $this->getSets('crawlersoptimizer_useragent_enable')
-            ],
-        ]);
-
-        $form->add([
-            'name' => 'crawlersoptimizer_alphabet_cyrillic',
+            'name' => 'siteaddon_alphabet_cyrillic',
             'type' => 'text',
             'options' => [
                 'element_group' => 'search',
@@ -219,8 +234,8 @@ class SettingsController extends AbstractActionController
                 'info' => '', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSets('crawlersoptimizer_alphabet_cyrillic'),
-                'id' => 'crawlersoptimizer_alphabet_cyrillic',
+                'value' => $this->getSets('siteaddon_alphabet_cyrillic'),
+                'id' => 'siteaddon_alphabet_cyrillic',
             ],
         ]);
 
@@ -261,7 +276,7 @@ class SettingsController extends AbstractActionController
     {
 
         $settings = $this->getConf('settings');
-        $tables = ['crawlers_optimizer_browse', 'crawlers_optimizer_schema'];
+        $tables = ['site_addon_browse', 'site_addon_schema'];
         $path = $this->getConf('backups');
         $r = $this->backuping_data($settings, $tables, $path);
         $view = new ViewModel;
@@ -291,7 +306,7 @@ class SettingsController extends AbstractActionController
         }else{
             $this->messenger()->addError('Restore failed - file no found!'); // @translate
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'backups']);
     }
 
     public function restoreConfirmAction()
@@ -301,7 +316,7 @@ class SettingsController extends AbstractActionController
         $path = $this->getConf('backups');
         $info = $this->infoAboutBackup($path.$name);
         $form = $this->getForm(ConfirmForm::class);
-        $form->setAttribute('action', $this->url()->fromRoute('admin/crawlers-optimizer/name', ['controller' => 'settings', 'action' => 'restore', 'name' => $name]));
+        $form->setAttribute('action', $this->url()->fromRoute('admin/site-addon/name', ['controller' => 'settings', 'action' => 'restore', 'name' => $name]));
         $view = new ViewModel();
         $view->setVariable('form', $form);
         $view->setVariable('file', $name);
@@ -327,7 +342,7 @@ class SettingsController extends AbstractActionController
                 $this->messenger()->addFormErrors($form);
             }
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'settings', 'action' => 'backups']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'backups']);
 
     }
 
@@ -338,12 +353,12 @@ class SettingsController extends AbstractActionController
         $path = $this->getConf('backups');
         $info = $this->infoAboutBackup($path.$name);
         $form = $this->getForm(ConfirmForm::class);
-        $form->setAttribute('action', $this->url()->fromRoute('admin/crawlers-optimizer/name', ['controller' => 'settings', 'action' => 'delete', 'name' => $name]));
+        $form->setAttribute('action', $this->url()->fromRoute('admin/site-addon/name', ['controller' => 'settings', 'action' => 'delete', 'name' => $name]));
         $view = new ViewModel();
         $view->setVariable('form', $form);
         $view->setVariable('file', $name);
         $view->setVariable('info', $info);
-        $view->setTemplate('crawlers-optimizer/admin/settings/delete-confirm');
+        $view->setTemplate('site-addon/admin/settings/delete-confirm');
         return $view->setTerminal(true);
 
     }

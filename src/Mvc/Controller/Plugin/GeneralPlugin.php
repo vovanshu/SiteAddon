@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Mvc\Controller\Plugin;
+namespace SiteAddon\Mvc\Controller\Plugin;
 
 use Laminas\Mvc\Controller\Plugin\AbstractPlugin;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 class GeneralPlugin extends AbstractPlugin
 {

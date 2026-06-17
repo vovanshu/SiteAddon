@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Api\Representation;
+namespace SiteAddon\Api\Representation;
 
 use Omeka\Api\Representation\AbstractEntityRepresentation;
 // use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
@@ -10,7 +10,7 @@ use Omeka\Api\Representation\AbstractEntityRepresentation;
 // use RolesManager\Entity\Permissions;
 // use RolesManager\Entity\RolesPermissions;
 // use RolesManager\Common;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\TraitGeneral;
 
 /**
  * Role representation.
@@ -32,7 +32,7 @@ class BrowsesRepresentation extends AbstractEntityRepresentation
 
     public function getJsonLdType()
     {
-        return 'o-module-crawlers-optimizer:Browses';
+        return 'o-module-site-addon:Browses';
     }
 
     public function getJsonLd()
@@ -91,7 +91,7 @@ class BrowsesRepresentation extends AbstractEntityRepresentation
     {
         $url = $this->getViewHelper('Url');
         return $url(
-            'admin/crawlers-optimizer/id',
+            'admin/site-addon/id',
             [
                 'controller' => 'browses',
                 'action' => $action ?: 'show',

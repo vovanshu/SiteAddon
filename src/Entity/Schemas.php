@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Entity;
+namespace SiteAddon\Entity;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -15,7 +15,7 @@ use Omeka\Entity\AbstractEntity;
  *
  * @Entity
  * @Table(
- *     name="`crawlers_optimizer_browse`"
+ *     name="`site_addon_browse`"
  * )
  */
 class Schemas extends AbstractEntity

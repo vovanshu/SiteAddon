@@ -1,8 +1,8 @@
 <?php
-namespace CrawlersOptimizer\Service\Controller\Admin;
+namespace SiteAddon\Service\Controller\Admin;
 
 use Laminas\ServiceManager\Factory\FactoryInterface;
-use CrawlersOptimizer\Controller\Admin\SettingsController;
+use SiteAddon\Controller\Admin\SettingsController;
 
 class SettingsControllerFactory implements FactoryInterface
 {

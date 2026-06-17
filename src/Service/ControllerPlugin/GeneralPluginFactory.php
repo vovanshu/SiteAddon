@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace CrawlersOptimizer\Service\ControllerPlugin;
+namespace SiteAddon\Service\ControllerPlugin;
 
-use CrawlersOptimizer\Mvc\Controller\Plugin\GeneralPlugin;
+use SiteAddon\Mvc\Controller\Plugin\GeneralPlugin;
 use Interop\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 

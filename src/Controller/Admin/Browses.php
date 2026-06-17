@@ -1,5 +1,5 @@
 <?php declare(strict_types=1);
-namespace CrawlersOptimizer\Controller\Admin;
+namespace SiteAddon\Controller\Admin;
 
 // use Laminas\Http\Response;
 use Laminas\Mvc\Controller\AbstractActionController;
@@ -16,8 +16,8 @@ use Omeka\Stdlib\Message;
 use Omeka\Mvc\Exception;
 use Omeka\Api\Request;
 use Omeka\Api\Response;
-use CrawlersOptimizer\Form\BrowseForm;
-use CrawlersOptimizer\TraitGeneral;
+use SiteAddon\Form\BrowseForm;
+use SiteAddon\TraitGeneral;
 
 class Browses extends AbstractActionController
 {
@@ -78,7 +78,7 @@ class Browses extends AbstractActionController
                         'Browse successfully created.' // @translate
                     );
                     $this->messenger()->addSuccess($message);
-                    return $this->redirect()->toRoute('admin/crawlers-optimizer/id', ['controller' => 'browses', 'action' => 'edit', 'id' => $response->getContent()->id()]);
+                    return $this->redirect()->toRoute('admin/site-addon/id', ['controller' => 'browses', 'action' => 'edit', 'id' => $response->getContent()->id()]);
                 }
             } else {
                 $this->messenger()->addFormErrors($form);
@@ -119,7 +119,7 @@ class Browses extends AbstractActionController
                         'Browse successfully update.' // @translate
                     );
                     $this->messenger()->addSuccess($message);
-                    return $this->redirect()->toRoute('admin/crawlers-optimizer/id', ['controller' => 'browses', 'action' => 'edit', 'id' => $response->getContent()->id()]);
+                    return $this->redirect()->toRoute('admin/site-addon/id', ['controller' => 'browses', 'action' => 'edit', 'id' => $response->getContent()->id()]);
                 }
             } else {
                 $this->messenger()->addFormErrors($form);
@@ -141,10 +141,10 @@ class Browses extends AbstractActionController
         $view = new ViewModel([
             'resource' => $entity,
             'resourceLabel' => 'Browses', // @translate
-            'partialPath' => 'crawlers-optimizer/admin/browses/show-details',
+            'partialPath' => 'site-addon/admin/browses/show-details',
         ]);
         return $view
-            ->setTemplate('crawlers-optimizer/admin/browses/delete-confirm-details')
+            ->setTemplate('site-addon/admin/browses/delete-confirm-details')
             ->setTerminal(true);
     }
 
@@ -164,7 +164,7 @@ class Browses extends AbstractActionController
                 $this->messenger()->addFormErrors($form);
             }
         }
-        return $this->redirect()->toRoute('admin/crawlers-optimizer/default', ['controller' => 'browses', 'action' => 'browse']);
+        return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'browses', 'action' => 'browse']);
     }
 
     public function showDetailsAction()

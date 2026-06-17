@@ -1,0 +1,51 @@
+<?php
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+$assetUrl = $plugins->get('assetUrl');
+$SiteAddon = $this->SiteAddon();
+
+$this->htmlElement('body')->appendAttribute('class', 'settings edit');
+
+$this->headLink()->appendStylesheet($assetUrl('css/settings.css', 'SiteAddon'));
+$this->headScript()->appendFile($assetUrl('js/settings.js', 'SiteAddon'), 'text/javascript', ['defer' => 'defer']);
+
+$maintenance = [];
+if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'backups')){
+    $maintenance[$translate('Backups')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'backups']);
+}
+if ($SiteAddon->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'updoctrine')){
+    $maintenance[$translate('Update Doctrine')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'updoctrine']);
+}
+if ($SiteAddon->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'uplocaletpl')){
+    $maintenance[$translate('Update Locale template')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'uplocaletpl']);
+}
+if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'cleaner-cache')){
+    $maintenance[$translate('Cleaner cache')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'cleaner-cache']);
+}
+$form->prepare();
+?>
+<?= $this->pageTitle($translate('Settings'), 1, $translate('Crawlers Optimizer')) ?>
+<?= $this->form()->openTag($form) ?>
+
+<div id="page-actions">
+    <?php if (!empty($maintenance)): ?>
+        <?php if (count($maintenance) > 1): ?>
+    <a href="#" id="expand-menu" class="collapsed button expand-more" aria-label="<?= $translate('Maintenance') ?>" title="<?= $translate('Maintenance') ?>" aria-expanded="false" aria-target="#maintenance-menu"><?= $translate('Maintenance') ?></a>
+    <ul id="maintenance-menu" class="collapsible-menu">
+        <?php foreach ($maintenance as $title => $url): ?>
+        <li>
+            <a href="<?= $url ?>" class="link"><?= $title ?></a>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+        <?php else: ?>
+            <a href="<?= current($maintenance) ?>" class="button"><?= key($maintenance) ?></a>
+        <?php endif; ?>
+    <?php endif; ?>
+    <button type="submit"><?= $translate('Save') ?></button>
+</div>
+
+<?= $this->formCollection($form, false) ?>
+<?= $this->form()->closeTag() ?>

@@ -1,0 +1,6 @@
+{
+    "require": {
+        "symfony/cache": "^8.1",
+        "matomo/device-detector": "^6.5"
+    }
+}
