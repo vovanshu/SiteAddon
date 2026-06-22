@@ -49,17 +49,17 @@ endif;
 </div>
 
 <div class="browse-skiplinks">
-    <?php echo $this->partial($template_path.'/common/skiplinks', ['counts' => $counts, 'query' => $query, 'settings' => $settings]); ?>
+    <?php echo $this->partial($template_path.'/common/skiplinks', ['counts' => $counts, 'query' => $query, 'skiplink_pageby' => $skiplink_pageby]); ?>
 </div>
 
 <?php $this->trigger('view.browse.before'); ?>
 <ul class="resource-list">
-<?php foreach ($values as $value):
-    $prop_query['property'][0]['text'] = $value['val'];
+<?php foreach ($values as $value => $total):
+    $prop_query['property'][0]['text'] = $value;
 ?>
     <li class="item resource">
         <div class="value">
-            <?php echo $hyperlink($value['val'], $url('site/resource',  ['site-slug' => $site->slug(), 'controller' => 'item', 'action' => 'browse'], ['query' => $prop_query]), ['title' => $value['val']]); ?> (<?php echo $value['total']; ?>)
+            <?php echo $hyperlink($value, $url('site/resource',  ['site-slug' => $site->slug(), 'controller' => 'item', 'action' => 'browse'], ['query' => $prop_query]), ['title' => $value]); ?> (<?php echo $total; ?>)
         </div>
     </li>
 <?php endforeach; ?>

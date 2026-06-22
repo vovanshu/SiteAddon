@@ -55,7 +55,37 @@ class BrowseController extends AbstractActionController
                 $browse = $browses[0];
                 $method = $browse->type().'ItemsView';
                 if (method_exists($this, $method)) {
-                    $actionResponse = $this->$method($query, $browse);
+
+                    $this->browse()->setDefaults('items');
+                    $content = $browse->content();
+                    if(empty($query['per_page'])){
+                        $sitePerPage = $this->getSiteSets('pagination_per_page');
+                        $perPage = $this->getSets('pagination_per_page');
+                        if(!empty($sitePerPage)){
+                            $query['per_page'] = $sitePerPage;
+                        }elseif(!empty($perPage)){
+                            $query['per_page'] = $perPage;
+                        }else{
+                            $query['per_page'] = 25;
+                        }
+                    }
+                    $site = $this->currentSite();
+                    $query['site_id'] = $site->id();
+                    if ($this->siteSettings()->get('browse_attached_items', false)) {
+                        $query['site_attachments_only'] = true;
+                    }
+                    if(!isset($query['sort_order'])) {
+                        $query['sort_order'] = $content['sort_order'];
+                    }
+
+                    $itemSet = Null;
+                    if ($itemSetId = $this->params('item-set-id')) {
+                        $itemSetResponse = $this->api()->read('item_sets', $itemSetId);
+                        $itemSet = $itemSetResponse->getContent();
+                        $query['item_set_id'] = $itemSetId;
+                    }
+                    
+                    $actionResponse = $this->$method($query, $browse, $content, $browse->label(), $itemSet);
                 }
                 if(empty($actionResponse)){
                     if($this->isAppDevMode()){
@@ -91,47 +121,8 @@ class BrowseController extends AbstractActionController
     public function indexAction($query = [])
     {
        
-        $query = $this->params()->fromQuery();
-        return $this->defaultItemsView($query);
-
-    }
-
-    private function defaultItemsView($query = [], $browse = Null)
-    {
-
         $this->browse()->setDefaults('items');
-        if(is_array($browse)){
-            $content = $browse['content'];
-            $title = $browse['label'];
-        }elseif(is_object($browse)){
-            $content = $browse->content();
-            $title = $browse->label();
-        }else{
-            $content = ['sort_by' => Null, 'sort_order' => $this->getConf('browser_default_sort_order')];
-            $title = 'Browse'; // @translate
-        }
-        
-        $site = $this->currentSite();
-
-        $query['site_id'] = $site->id();
-        if ($this->siteSettings()->get('browse_attached_items', false)) {
-            $query['site_attachments_only'] = true;
-        }
-
-        if(!isset($query['sort_by'])) {
-            $query['sort_by'] = $content['sort_by'];
-        }
-
-        if(!isset($query['sort_order'])) {
-            $query['sort_order'] = $content['sort_order'];
-        }
-                
-        $itemSet = Null;
-        if ($itemSetId = $this->params('item-set-id')) {
-            $itemSetResponse = $this->api()->read('item_sets', $itemSetId);
-            $itemSet = $itemSetResponse->getContent();
-            $query['item_set_id'] = $itemSetId;
-        }
+        $query = $this->params()->fromQuery();
 
         if(empty($query['per_page'])){
             $sitePerPage = $this->getSiteSets('pagination_per_page');
@@ -143,18 +134,32 @@ class BrowseController extends AbstractActionController
             }else{
                 $query['per_page'] = 25;
             }
+        }       
+        if ($this->siteSettings()->get('browse_attached_items', false)) {
+            $site = $this->currentSite();
+            $query['site_id'] = $site->id();
+            $query['site_attachments_only'] = true;
         }
-        $query['limit'] = $query['per_page'];
-        if(empty($query['page'])){
-            $query['page'] = 1;
-            $query['offset'] = 0;
-        }else{
-            $query['offset'] = $query['page'] * $query['limit'];
+        if(!isset($query['sort_order'])) {
+            $query['sort_order'] = $this->getConf('browser_default_sort_order');
         }
+
+        $itemSet = Null;
+        if ($itemSetId = $this->params('item-set-id')) {
+            $itemSetResponse = $this->api()->read('item_sets', $itemSetId);
+            $itemSet = $itemSetResponse->getContent();
+            $query['item_set_id'] = $itemSetId;
+        }
+        
+        return $this->defaultItemsView($query, Null, NUll, 'Browse');
+
+    }
+
+    private function defaultItemsView($query = [], $browse = Null, $content = [], $title = 'Browse', $itemSet = Null)
+    {
         
         $response = $this->api()->search('items', $query);
         $items = $response->getContent();
-
         if(!empty($query['model']) && $query['model'] == 'json'){
             return new JsonModel([
                 'browse' => $browse,
@@ -165,7 +170,7 @@ class BrowseController extends AbstractActionController
         $template_path = $this->getBrowseTemplatePath();
         $view = new ViewModel;
         $view->setVariable('query', $query);
-        $view->setVariable('site', $site);
+        $view->setVariable('site', $this->currentSite());
         $view->setVariable('items', $items);
         $view->setVariable('itemSet', $itemSet);
         $view->setVariable('resources', $items);
@@ -176,75 +181,33 @@ class BrowseController extends AbstractActionController
 
     }
 
-    private function valuesItemsView($query = [], $browse = Null)
+    private function valuesItemsView($query = [], $browse = Null, $content = [], $title = 'Browse', $itemSet = Null)
     {
 
-        if(is_array($browse)){
-            $content = $browse['content'];
-            $title = $browse['label'];
-        }elseif(is_object($browse)){
-            $content = $browse->content();
-            $title = $browse->label();
-        }else{
-            $content = ['sort_by' => Null, 'sort_order' => $this->getConf('browser_default_sort_order')];
-            $title = 'Browse'; // @translate
-        }
-
         if(!empty($content['property'])){
-            $this->browse()->setDefaults('items');
             $easyMeta = $this->easyMeta();
-            $site = $this->currentSite();
             $query['sort_by'] = $content['property'];
-            if(empty($query['per_page'])){
-                $sitePerPage = $this->getSiteSets('pagination_per_page');
-                $perPage = $this->getSets('pagination_per_page');
-                if(!empty($sitePerPage)){
-                    $query['per_page'] = $sitePerPage;
-                }elseif(!empty($perPage)){
-                    $query['per_page'] = $perPage;
-                }else{
-                    $query['per_page'] = 25;
-                }
-            }
-            $query['site_id'] = $site->id();
-            if ($this->siteSettings()->get('browse_attached_items', false)) {
-                $query['site_attachments_only'] = true;
-            }
-            if(!isset($query['sort_order'])) {
-                $query['sort_order'] = $content['sort_order'];
-            }
-
-            $itemSet = Null;
-            if ($itemSetId = $this->params('item-set-id')) {
-                $itemSetResponse = $this->api()->read('item_sets', $itemSetId);
-                $itemSet = $itemSetResponse->getContent();
-                $query['item_set_id'] = $itemSetId;
-            }
-
-            $propertyIds = $easyMeta->propertyIds($content['property']);
-
-            $response = $this->listDataForProperties($propertyIds, $query);
-            // $response = $this->api()->search('items', $query);
+            $propertyId = $easyMeta->propertyId($content['property']);
+            $response = $this->listDataForProperties($propertyId, $query);
             $this->paginator($response['total']);
             if(!empty($query['model']) && $query['model'] == 'json'){
                 return new JsonModel([
                     'browse' => $browse,
-                    'propertyIds' => $propertyIds,
+                    'propertyId' => $propertyId,
                     'response' => $response,
                 ]);
             }
 
             $template_path = $this->getBrowseTemplatePath();
-            $settings['alphabet_cyrillic'] = mb_str_split($this->getSets('siteaddon_alphabet_cyrillic'));
             $view = new ViewModel;
             $view->setVariable('query', $query);
-            $view->setVariable('site', $site);
+            $view->setVariable('site', $this->currentSite());
             $view->setVariable('values', $response['content']);
             $view->setVariable('counts', $response['counts']);
-            $view->setVariable('settings', $settings);
+            $view->setVariable('skiplink_pageby', mb_str_split($this->getSets('siteaddon_skiplink_pageby')));            
             $view->setVariable('itemSet', $itemSet);
             $view->setVariable('property', $content['property']);
-            $view->setVariable('propertyIds', $propertyIds);
+            $view->setVariable('propertyId', $propertyId);
             $view->setVariable('title', $title);
             $view->setVariable('template_path', $template_path);
             $view->setTemplate($template_path.'/values');
@@ -260,98 +223,95 @@ class BrowseController extends AbstractActionController
      * Get the list of used values for a list of properties, the total for each
      * one and the first item.
      *
-     * @param int[] $propertyIds
+     * @param int $propertyId
      */
-    private function listDataForProperties(array $propertyIds, array $query)
+    private function listDataForProperties(int $propertyId, array $query)
     {
-        if (empty($propertyIds)) {
+        if (empty($propertyId)) {
             return [];
-        }
+        }   
 
         $qb = $this->getConnection()->createQueryBuilder();
         $expr = $qb->expr();
 
-        $qb
-            // "Distinct" avoids to count duplicate values in properties in a
-            // resource: we count resources, not properties.
-            // ->distinct()
-            ->from('value', 'value')
-            ->where($expr->eq('value.property_id', ':properties'))
-            ->setParameter('properties', $propertyIds, Connection::PARAM_INT_ARRAY)
-            ->groupBy('val')
-        ;
+        $qb->from('value', 'value');
+        $qb->where($expr->eq('value.property_id', ':propertyId'));
+        $qb->setParameter('propertyId', $propertyId);
+        if(!$this->getAcl()->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')){
+            $qb->leftJoin('value', 'resource', 'resource', $expr->eq('resource.id', 'value.resource_id'));
+            $qb->andWhere($expr->eq('resource.is_public', '1'));
+        }
+        if(!empty($query['site_id']) && !empty($query['site_attachments_only'])){
+            $qb->leftJoin('value', 'item_site', 'item_site', $expr->eq('value.resource_id', 'item_site.item_id'));
+            $qb->andWhere($expr->eq('item_site.site_id', ':siteId'));
+            $qb->setParameter('siteId', $query['site_id']);
+        }
 
-        // This filter is used by properties only and normally already included
-        // in the select, but it allows to simplify it.
-        // $mainTypes = [
-            // 'value' => 'value.value',
-            // Output the linked resource title, not the linked resource id.
-            // 'resource' => 'value_resource.title',
-            // 'resource' => 'value.value_resource_id',
-            // 'uri' => 'value.uri',
-        // ];
-        // if ($this->optionsCurrent['filters']['main_types']) {
-        //     $mainTypes = array_intersect_key($mainTypes, $this->optionsCurrent['filters']['main_types']);
-        // }
-
-        // The values should be distinct for each type.
-        // Join resource only when needed: visibility filtering (non-admin) or
-        // resource type filtering.
-        // $table = 'item';
-        // $needsResourceJoin = $table || !$this->getAcl()->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all');
-        // $needsLinkedJoin = isset($mainTypes['resource']);
-        // if ($needsResourceJoin) {
-        //     $qb->innerJoin('value', 'resource', 'resource', $expr->eq('resource.id', 'value.resource_id'));
-        //     if ($table) {
-        //         $qb->innerJoin('value', $table, 'vrs', $expr->eq('vrs.id', 'value.resource_id'));
-        //     }
-        // }
-        // if ($needsLinkedJoin) {
-        //     // The linked resource may be of any type.
-        //     $qb->leftJoin('value', 'resource', 'value_resource', $expr->eq('value_resource.id', 'value.value_resource_id'));
-        // }
-        // $mainTypesString = count($mainTypes) === 1 ? reset($mainTypes) : 'COALESCE(' . implode(', ', $mainTypes) . ')';
-
-        // $countsTypesString = count($mainTypes) === 1 ? reset($mainTypes) : 'UPPER(COALESCE( LEFT(TRIM(' . implode('), 1), LEFT(TRIM(', $mainTypes) . '), 1)))';
-
-        // $countColumn = $needsResourceJoin ? 'resource.id' : 'value.resource_id';
+        $pageby = $this->getSets('siteaddon_skiplink_pageby');   
 
         $countsQb = clone $qb;
 
-        $countsQb->select("UPPER(LEFT(TRIM(value.value), 1)) AS val");
-        $countsQb->addSelect("COUNT(value.value) AS total");
-        $r['counts'] = $countsQb->execute()->fetchAllAssociative();
+        $countsQb->select("CASE WHEN UPPER(LEFT(TRIM(value.value), 1)) REGEXP '^[$pageby]' THEN UPPER(LEFT(TRIM(value.value), 1)) ELSE '[OTHER]' END AS val");
+        $countsQb->addSelect("COUNT(DISTINCT value.value) AS total");
+        $countsQb->groupBy("CASE WHEN UPPER(LEFT(TRIM(value.value), 1)) REGEXP '^[$pageby]' THEN UPPER(LEFT(TRIM(value.value), 1)) ELSE '[OTHER]' END");
+        // $countsQb = $this->getConnection();
+        // $rc = $countsQb->executeQuery($queryCounts)->fetchAllAssociative();
+        // $r['total'] = array_sum(array_column($rc, 'total'));
+        // $countsQb->select("UPPER(LEFT(TRIM(value.value), 1)) AS val");
+        // $countsQb->addSelect("COUNT(value.value) AS total");
+        $rc = $countsQb->execute()->fetchAllAssociative();
 
-        // $r['total'] = array_sum(array_column($r['counts'], 'total'));
+        $r['counts'] = [];
+        foreach($rc as $rcv){
+            if(isset($rcv['total'])){
+                $r['counts'][$rcv['val']] = $rcv['total'];
+            }else{
+                $r['exists'][] = $rcv['val'];
+            }
+        }
+        // $r['total'] = array_sum($r['counts']);
 
+        $countQb = clone $qb;
+
+        $qb->select("value.value AS val");
+        $countQb->select("COUNT(DISTINCT value)");
+        if(!empty($query['begin'])){
+            if($query['begin'] == '[OTHER]'){
+                $qb->andWhere("value.value NOT REGEXP '^[$pageby]'");
+                $countQb->andWhere("value.value NOT REGEXP '^[$pageby]'");
+            }else{
+                $qb->andWhere($expr->like('value.value', "'{$query['begin']}%'"));
+                $countQb->andWhere($expr->like('value.value', "'{$query['begin']}%'"));
+            }
+        }
+
+        // $countQb = clone $qb;
+        $contentCount = $countQb->execute()->fetchOne();
+        $r['total'] = $contentCount;
+        
         // if (!empty($this->optionsCurrent['locale'])) {
         //     $qb->select($val = 'value.value AS val')
         //         ->andWhere($expr->in('value.lang', ':locales'))
         //         ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
         // } else {
-            $qb->select("value.value AS val");
-        // }
-
-        if(!empty($query['begin'])){
-            $qb->andWhere($expr->like('value.value', "'{$query['begin']}%'"));
-        }
-
-        $countQb = clone $qb;       
-        $contentCount = $countQb->execute()->fetchAllAssociative();
-        $r['total'] = count($contentCount);
     
         $qb->addSelect("COUNT(value.resource_id) AS total");
         $qb->orderBy('val', $query['sort_order']);
+        $qb->groupBy('val');
+
         $this->limitQuery($qb, $query);
-        // $r['maxResults'] = $qb->getMaxResults();
-        // $r['firstResult'] = $qb->getFirstResult();
-        
-        $r['content'] = $qb->execute()->fetchAllAssociative();
+
+        $rc = $qb->execute()->fetchAllAssociative();
+        $r['content'] = [];
+        foreach($rc as $rcv){
+            $r['content'][$rcv['val']] = $rcv['total'];
+        }
         // $r['total'] = count($r['content']);
 
         if($this->isAppDevMode()){
+            // $r['counts_SQL'] = $queryCounts;
             $r['counts_SQL'] = $countsQb->getSQL();
-            // $r['total_SQL'] = $countQb->getSQL();
+            $r['total_SQL'] = $countQb->getSQL();
             $r['content_SQL'] = $qb->getSQL();
         }
         return $r;
@@ -385,6 +345,157 @@ class BrowseController extends AbstractActionController
         if (is_numeric($query['offset'])) {
             $qb->setFirstResult($query['offset']);
         }
+    }
+
+    private function values2ItemsView($query = [], $browse = Null, $content = [], $title = 'Browse', $itemSet = Null)
+    {
+
+        if(!empty($content['property'])){
+            $easyMeta = $this->easyMeta();
+            $query['sort_by'] = $content['property'];
+            $propertyId = $easyMeta->propertyId($content['property']);
+            $pageby = mb_str_split($this->getSets('siteaddon_skiplink_pageby'));
+            $response = $this->listDataForProperties2($propertyId, $query, $pageby);
+            $this->paginator($response['total']);
+            if(!empty($query['model']) && $query['model'] == 'json'){
+                return new JsonModel([
+                    'browse' => $browse,
+                    'propertyId' => $propertyId,
+                    'response' => $response,
+                ]);
+            }
+
+            $template_path = $this->getBrowseTemplatePath();
+            $view = new ViewModel;
+            $view->setVariable('query', $query);
+            $view->setVariable('site', $this->currentSite());
+            $view->setVariable('values', $response['content']);
+            $view->setVariable('counts', $response['counts']);
+            $view->setVariable('skiplink_pageby', $pageby);
+            $view->setVariable('itemSet', $itemSet);
+            $view->setVariable('property', $content['property']);
+            $view->setVariable('propertyId', $propertyId);
+            $view->setVariable('title', $title);
+            $view->setVariable('template_path', $template_path);
+            $view->setTemplate($template_path.'/values');
+            return $view;
+
+        }else{
+            return False;
+        }
+
+    }
+
+    private function listDataForProperties2(int $propertyId, array $query, $pageby)
+    {
+        if (empty($propertyId)) {
+            return [];
+        }
+
+        $r['siteId'] = $query['site_id'];
+
+        // $limit = 24;
+        // if(!empty($query['per_page'])){
+        $limit = intval($query['per_page']);
+        // }
+        $page = 1;
+        $offset = 0;
+        if(!empty($query['page'])){
+            $page = intval($query['page']);
+            if($page > 1){
+                $offset = $page * $limit;
+            }
+        }
+        $max = $offset + $limit;
+        // $totalSQL = "SELECT COUNT(DISTINCT v.value) AS total FROM value v JOIN resource r ON r.id = v.resource_id JOIN item_site its ON its.item_id = v.resource_id WHERE v.property_id = $propertyId AND r.is_public = 1 AND its.site_id = {$query['site_id']}";
+
+        // $r['total'] = $conn->prepare($totalSQL)->executeQuery()->fetchOne();
+
+        $SQL = 'SELECT v.value AS val, COUNT(*) AS total';
+        $SQL .= ' FROM value v';
+        if(!$this->getAcl()->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')){
+            $SQL .= ' JOIN resource r ON r.id = v.resource_id';
+        }
+        if(!empty($query['site_id']) && !empty($query['site_attachments_only'])){
+            $SQL .= ' JOIN item_site its ON its.item_id = v.resource_id';
+        }
+        $SQL .= ' WHERE v.property_id = '.$propertyId;
+        if(!$this->getAcl()->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')){
+            $SQL .= ' AND r.is_public = 1';
+        }
+        if(!empty($query['site_id']) && !empty($query['site_attachments_only'])){
+            $SQL .= ' AND its.site_id = '.$query['site_id'];
+        }
+        $SQL .= ' GROUP BY val';
+        // $SQL .= ' GROUP BY val ORDER BY val ASC';
+        // $contentSQL .= " LIMIT {$query['offset']},{$query['limit']};";
+
+        if($this->getSets('siteaddon_cache_enable') == 'true'){
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $keyCache = md5($SQL);
+            $rc = $cache->get($keyCache);
+        }
+        if(empty($rc)){
+            $rc = $this->getConnection()->prepare($SQL)->executeQuery()->fetchAllAssociative();
+        }
+        if(!empty($rc) && $this->getSets('siteaddon_cache_enable') == 'true'){
+            $tags = ['site-'.$query['site_id'], 'SQL_Result', 'browses', 'values-'.$propertyId];
+            $cache->set($keyCache, $rc, intval($this->getSets('siteaddon_cache_ttl')), $tags);
+        }
+
+        $r['counts'] = array_fill_keys($pageby, 0);
+        $r['counts']['[OTHER]'] = 0;
+        $r['content'] = [];
+        $i = 0;
+        foreach($rc as $v){
+            $first = mb_strtoupper(mb_substr(trim($v['val']), 0, 1));
+            if(in_array($first, $pageby)){
+                // $r['exists'][$first] = true;
+                $r['counts'][$first]++;
+            }else{
+                // $r['exists']['[OTHER]'] = true;
+                $r['counts']['[OTHER]']++;
+            }
+            if(!empty($query['begin'])){
+                if($query['begin'] == $first){
+                    if($i >= $offset && $i < $max){
+                        $r['content'][$v['val']] = $v['total'];
+                    }
+                    $i++;
+                }elseif($query['begin'] == '[OTHER]' && !in_array($first, $pageby)){
+                    if($i >= $offset && $i < $max){
+                        $r['content'][$v['val']] = $v['total'];
+                    }
+                    $i++;
+                }
+            }else{
+                if($i >= $offset && $i < $max){
+                    $r['content'][$v['val']] = $v['total'];
+                }
+                $i++;
+            }
+            
+        }
+        // if($query['sort_order'] == 'desc'){
+        //     krsort($r['content']);
+        // }else{
+        //     ksort($r['content']);
+        // }
+        
+        // $r['result'] = $rc;
+        if(!empty($query['begin'])){
+            $r['total'] = $i;
+        }else{
+            $r['total'] = count($rc);
+        }
+        
+        // unset($rc);
+
+        if($this->isAppDevMode()){
+            $r['SQL'] = $SQL;
+        }
+        return $r;
+
     }
 
 }

@@ -110,7 +110,7 @@ class Module extends AbstractModule
     public function cacheGet(MvcEvent $event)
     {
 
-        if($this->getSets('siteaddon_cache_enable') == 'true'){          
+        if($this->getSets('siteaddon_cache_enable') == 'true'){
             $request = $event->getRequest();
             if (!$request instanceof \Laminas\Http\Request) {
                 return;
@@ -118,9 +118,20 @@ class Module extends AbstractModule
             if (!$request->isGet()) {
                 return;
             }
+
+            $excluded = $this->getItSets('siteaddon_cache_excluded');
+            $excluded = $this->stringToList($excluded);
+            $path = $request->getUri()->getPath();
+            foreach ($excluded as $prefix) {
+                if (str_starts_with($path, $prefix)) {
+                    return;
+                }
+            }
+
             $cache = $this->getServiceLocator()->get('CacheManager');
             $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
             $html = $cache->get($cache->prepCacheKey($request));
+
             if ($html) {
                 $response = $event->getResponse();
                 $response->setContent($html);
@@ -144,26 +155,44 @@ class Module extends AbstractModule
             }
             $excluded = $this->getItSets('siteaddon_cache_excluded');
             $excluded = $this->stringToList($excluded);
+            // $used = $this->getItSets('siteaddon_cache_used');
+            // $used = $this->stringToList($used);
             $path = $request->getUri()->getPath();
             foreach ($excluded as $prefix) {
                 if (str_starts_with($path, $prefix)) {
                     return;
                 }
             }
-            $tags = ['page'] + explode('/', $path);
+            // foreach ($used as $prefix) {
+                // if (!str_starts_with($path, $prefix)) {
+                    // return;
+                // }
+            // }
+            $siteSlug = $this->getStatus()->getRouteParam('site-slug');
+            $tags = ['site-'.$siteSlug, 'pages'] + explode('/', $path);
             $response = $event->getResponse();
             if ($response->getStatusCode() !== 200) {
                 return;
             }
+
+            
+            // print_r(get_class_methods($request));
+            // print_r(get_class_methods($response));
+            // print_r($response->getHeaders()->toArray());
+            $contentType = $response->getHeaders()->get('Content-Type');
+            if (!empty($contentType)) {
+                if (str_starts_with($contentType->getFieldValue(), 'application/json')) {
+                    return;
+                }
+            }
+
             $html = $response->getContent();
             if (!$html) {
                 return;
             }
             
-            // $cache = $this->getServiceLocator()->get($this->getSets('siteaddon_cache_storage'));
             $cache = $this->getServiceLocator()->get('CacheManager');
             $cache->set($cache->getCacheKey(), $html, intval($this->getSets('siteaddon_cache_ttl')), $tags);
-            // $cache->putCache($request, $html);
             $cache->cleanerCache();
         }
 

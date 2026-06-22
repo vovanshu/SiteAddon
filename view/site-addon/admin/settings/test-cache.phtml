@@ -1,0 +1,25 @@
+<?php
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+$assetUrl = $plugins->get('assetUrl');
+$SiteAddon = $this->SiteAddon();
+
+$this->htmlElement('body')->appendAttribute('class', 'test-cache');
+
+$this->headLink()->appendStylesheet($assetUrl('css/settings.css', 'SiteAddon'));
+$this->headScript()->appendFile($assetUrl('js/settings.js', 'SiteAddon'), 'text/javascript', ['defer' => 'defer']);
+
+?>
+<?= $this->pageTitle($translate('Test cache'), 1, $translate('Site Additions')) ?>
+
+<div id="page-actions">
+    <?= $hyperlink($translate('Configure'), $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']), ['class' => 'button']) ?>
+</div>
+
+<pre>
+
+<?php print_r($result); ?>
+
+</pre>

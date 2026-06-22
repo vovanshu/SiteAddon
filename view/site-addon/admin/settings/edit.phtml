@@ -21,12 +21,15 @@ if ($SiteAddon->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Adm
 if ($SiteAddon->isAppDevMode() && $this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'uplocaletpl')){
     $maintenance[$translate('Update Locale template')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'uplocaletpl']);
 }
-if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'cleaner-cache')){
-    $maintenance[$translate('Cleaner cache')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'cleaner-cache']);
+if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'test-cache')){
+    $maintenance[$translate('Test cache')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'test-cache']);
+}
+if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'clean-cache')){
+    $maintenance[$translate('Clean cache')] = $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'clean-cache']);
 }
 $form->prepare();
 ?>
-<?= $this->pageTitle($translate('Settings'), 1, $translate('Crawlers Optimizer')) ?>
+<?= $this->pageTitle($translate('Settings'), 1, $translate('Site Additions')) ?>
 <?= $this->form()->openTag($form) ?>
 
 <div id="page-actions">

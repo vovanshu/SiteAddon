@@ -63,20 +63,148 @@ class SettingsController extends AbstractActionController
 
     }
 
-    public function cleanerCacheAction()
+    public function cleanCacheAction()
     {
 
         if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'cleaner-cache')){
             $cache = $this->getServiceLocator()->get('CacheManager');
             $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
             $cache->clear();
+            $message = new Message(
+                'Cache cleared success.' // @translate
+            );
+            $this->messenger()->addSuccess($message);
         }else{
             $message = new Message(
-                'Clearing cache not allowed,.' // @translate
+                'Clearing cache not allowed.' // @translate
             );
             $this->messenger()->addError($message);
         }
         return $this->redirect()->toRoute('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']);
+
+    }
+
+    public function testCacheAction()
+    {
+
+        $result['status'] = 'Cache no init!';
+
+        $key = 'cache_test_key_1';
+        $val = 'Cache test value';
+
+        $tags = ['test_tag_cache'];
+        $succes = [];
+        try{
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
+            $result['status'] = 'Cache init.';
+            $result['cache_driver'] = $this->getSets('siteaddon_cache_driver');
+            $result['cache_namespace'] = $this->getSets('siteaddon_cache_namespace');
+            $result['cache_life_time'] = $this->getSets('siteaddon_cache_life_time');
+            $succes[] = True;
+
+            try{
+                $cache->set($key, $val, 60);
+                $result['status_set'] = 'Set cache succes.';
+                $succes[] = True;
+            }catch(\Exception $e){
+                $result['status_set'] = 'Set cache fail!';
+                $result['message_set'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                $cached_val = $cache->get($key);
+                $result['status_get'] = 'Get cache succes.';
+                if($cached_val === $val){
+                    $result['cached_val'] = 'Cache value valid.';
+                    $succes[] = True;
+                }else{
+                    $result['cached_val'] = 'Cache value unvalid!';
+                    $succes[] = False;
+                }
+            }catch(\Exception $e){
+                $result['status_get'] = 'Get cache fail!';
+                $result['message_get'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                $cache->delete($key);
+                $result['status_delete'] = 'Delete test cache key succes.';
+                $succes[] = True;
+            }catch(\Exception $e){
+                $result['status_delete'] = 'Delete test cache key fail!';
+                $result['message_delete'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                $cache->set($key, $val, 60, $tags);
+                $result['status_set_tag'] = 'Set cache with tag succes.';
+                $succes[] = True;
+            }catch(\Exception $e){
+                $result['status_set_tag'] = 'Set cache with tag fail!';
+                $result['message_set_tag'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                $cached_val = $cache->get($key);
+                $result['status_get_tag'] = 'Get cache with tag succes.';
+                if($cached_val === $val){
+                    $result['cached_val_tag'] = 'Cache value with tag valid.';
+                    $succes[] = True;
+                }else{
+                    $result['cached_val_tag'] = 'Cache value with tag unvalid!';
+                    $succes[] = False;
+                }
+            }catch(\Exception $e){
+                $result['status_get_tag'] = 'Get cache fail!';
+                $result['messageget_tag'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                $cache->invalidateTags($tags);
+                $result['status_invalide'] = 'Set invalid test cache key with tag succes.';
+                $succes[] = True;
+            }catch(\Exception $e){
+                $result['status_invalide'] = 'Set invalid test cache key with tag fail!';
+                $result['message_invalide_tag'] = (string) $e;
+                $succes[] = False;
+            }
+
+            try{
+                if($cache->get($key)){
+                    $succes[] = False;
+                    $result['status_get_check'] = 'Test cache with tag exists.';
+                    $cache->delete($key);
+                    $result['status_get_check'] = 'Test cache with tag delete.';
+                }else{
+                    $succes[] = True;
+                    $result['status_get_check'] = 'Test cache with tag not exists.';
+                }
+            }catch(\Exception $e){
+                $result['status_get'] = 'Get cache fail!';
+                $result['message'] = (string) $e;
+                $succes[] = False;
+            }
+
+        }catch(\Exception $e){
+            $result['status'] = 'Cache init fail!';
+            $result['message'] = (string) $e;
+            $succes[] = False;
+        }
+
+        if(in_array(False, $succes)){
+            $result['status_all_tests'] = 'Fail';
+        }else{
+            $result['status_all_tests'] = 'Succes';
+        }
+        $view = new ViewModel;
+        $view->setVariable('result', $result);
+        return $view;
 
     }
 
@@ -184,10 +312,36 @@ class SettingsController extends AbstractActionController
         ]);
 
         $form->add([
+            'name' => "siteaddon_cache_driver",
+            'type' => 'select',
+            'options' => [
+                'label' => 'Cache driver', // @translate
+                'value_options' => $this->getConf('cache_drive'),
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_driver'),
+                'id' => 'siteaddon_cache_driver',
+                'required' => true,
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'siteaddon_cache_namespace',
+            'type' => 'text',
+            'options' => [
+                'label' => 'Cache namespace', // @translate
+                'info' => 'Enter dir name or protcol:url:port, example: redis://127.0.0.1:6379.', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_namespace'),
+                'id' => 'siteaddon_cache_namespace',
+            ],
+        ]);
+
+        $form->add([
             'name' => 'siteaddon_cache_ttl',
             'type' => 'text',
             'options' => [
-                'element_group' => 'search',
                 'label' => 'Cache TTL', // @translate
                 'info' => 'If set 0 then disabled, set in seconds', // @translate
             ],
@@ -226,16 +380,15 @@ class SettingsController extends AbstractActionController
         ]);
 
         $form->add([
-            'name' => 'siteaddon_alphabet_cyrillic',
+            'name' => 'siteaddon_skiplink_pageby',
             'type' => 'text',
             'options' => [
-                'element_group' => 'search',
-                'label' => 'Alphabet cyrillic for property values Browse', // @translate
+                'label' => 'String for create pagination by chars', // @translate
                 'info' => '', // @translate
             ],
             'attributes' => [
-                'value' => $this->getSets('siteaddon_alphabet_cyrillic'),
-                'id' => 'siteaddon_alphabet_cyrillic',
+                'value' => $this->getSets('siteaddon_skiplink_pageby'),
+                'id' => 'siteaddon_skiplink_pageby',
             ],
         ]);
 

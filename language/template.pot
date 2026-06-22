@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-17 09:17+0300\n"
+"POT-Creation-Date: 2026-06-17 09:54+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,7 +46,7 @@ msgstr ""
 #: view/site-addon/admin/settings/backups.phtml:15
 #: view/site-addon/admin/settings/edit.phtml:29
 #: view/site-addon/admin/settings/restore.phtml:14
-msgid "Crawlers Optimizer"
+msgid "Site Additions"
 msgstr ""
 
 #: view/site-addon/admin/browses/browse.phtml:65
@@ -284,15 +284,15 @@ msgstr ""
 msgid "File backup successfully deleted."
 msgstr ""
 
-#: src/Controller/Admin/Browses.php:78
+#: src/Controller/Admin/BrowsesController.php:78
 msgid "Browse successfully created."
 msgstr ""
 
-#: src/Controller/Admin/Browses.php:119
+#: src/Controller/Admin/BrowsesController.php:119
 msgid "Browse successfully update."
 msgstr ""
 
-#: src/Controller/Admin/Browses.php:161
+#: src/Controller/Admin/BrowsesController.php:161
 msgid "Browse successfully deleted."
 msgstr ""
 
@@ -375,19 +375,15 @@ msgstr ""
 msgid "A name cannot be empty."
 msgstr ""
 
-#: config/module.config.php:99
-msgid "Site Additions"
-msgstr ""
-
-#: config/module.config.php:150
+#: config/module.config.php:149
 msgid "Schema"
 msgstr ""
 
-#: config/module.config.php:293
+#: config/module.config.php:292
 msgid "General Items list with metadata"
 msgstr ""
 
-#: config/module.config.php:294
+#: config/module.config.php:293
 msgid "List of values"
 msgstr ""
 

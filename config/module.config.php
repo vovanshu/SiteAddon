@@ -7,7 +7,7 @@ namespace SiteAddon;
 return [
     'permissions' => [
         'classes' => [
-            'siteaddon' => 'Crawlers Optimizer', // @translate
+            'siteaddon' => 'Site Additions', // @translate
         ],
         'labels' => [
             'update_doctrine' => 'Update Doctrine',  // @translate
@@ -69,7 +69,7 @@ return [
     'controllers' => [
         'factories' => [
             'SiteAddon\Controller\Admin\Settings' => Service\Controller\Admin\SettingsControllerFactory::class,
-            'SiteAddon\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesFactory::class,
+            'SiteAddon\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesControllerFactory::class,
             Controller\Site\BrowseController::class => Service\Controller\Site\BrowseControllerFactory::class,
         ],
     ],
@@ -98,14 +98,15 @@ return [
             'site-addon' => [
                 'label' => 'Site Additions', // @translate
                 'route' => 'admin/site-addon/default',
+                'class' => 'fa-passport',
                 'controller' => 'browses',
-                'class' => 'o-icon- fa-cloud-upload-alt',
                 'pages' => [
                     [
                         'label' => 'Browses', // @translate
                         'route' => 'admin/site-addon/default',
                         'controller' => 'browses',
                         'action' => 'browse',
+                        'class' => 'o-icon-items',
                         'resource' => 'SiteAddon\Controller\Admin\Browses',
                         'pages' => [
                             [
@@ -270,11 +271,20 @@ return [
             'siteaddon_cache_enable' => 'false',
             'siteaddon_cache_ttl' => 800,
             'siteaddon_cache_life_time' => 3600,
-            'siteaddon_cache_driver' => 'files',
-            'siteaddon_cache_namespace' => 'app_cache',
+            // 'siteaddon_cache_driver' => 'files',
+            // 'siteaddon_cache_namespace' => 'app_cache',
+            // 'siteaddon_cache_driver' => 'redis',
+            'siteaddon_cache_driver' => 'memcached',
+            // 'siteaddon_cache_namespace' => 'redis://:SpQMzczssuoTDoYIv2KbmzLmCWUcMn6k9qgiiziMo11UmZANmNmSSKKC5kPyVHji/kWUOsvC3wKUEKZETrS7DPFQuXlkaU8mejQR7RQ+cSqAYhow+1r4hDPS@10.0.111.156:6379',
+            // 'siteaddon_cache_namespace' => 'redis://127.0.0.1:6379',
+            'siteaddon_cache_namespace' => 'memcached://127.0.0.1:11211',
             'siteaddon_cache_timeout_cleaner' => 0,
             'siteaddon_cache_last_cleaned' => 0,
+            'siteaddon_cache_used' => '/page
+/item
+/browse',
             'siteaddon_cache_excluded' => '/admin
+/files
 /api
 /iiif
 /oai
@@ -287,16 +297,24 @@ return [
             'siteaddon_browse_template_path' => 'browses',
             'siteaddon_browse_template_path_mobile' => 'browses',
             'siteaddon_browse_template_path_bot' => 'browses/bots',
-            'siteaddon_alphabet_cyrillic' => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
+            'siteaddon_skiplink_pageby' => 'ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
+            
         ],
         'browse_types' => [
             'default' => 'General Items list with metadata', // @translate
             'values' => 'List of values', // @translate
+            'values2' => 'List of values V2', // @translate
         ],
         'browser_default_sort_order' => 'asc',
         'browser_sort_orders' => [
             'asc' => 'Ascending', // @translate
             'desc' => 'Descending', // @translate
+        ],
+        'cache_drive' => [
+            'files' => 'Local files', // @translate
+            'redis' => 'Redis server', // @translate
+            'memcached' => 'Memcached server', // @translate
+            'apcu' => 'APC User Cache for PHP', // @translate
         ]
     ],
 ];

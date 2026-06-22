@@ -11,7 +11,7 @@ $hyperlink = $plugins->get('hyperlink');
 $this->htmlElement('body')->appendAttribute('class', 'site-addon backup');
 ?>
 
-<?= $this->pageTitle($translate('Backups'), 1, $translate('Crawlers Optimizer')) ?>
+<?= $this->pageTitle($translate('Backups'), 1, $translate('Site Additions')) ?>
 
 <div id="page-actions">
     <?= $hyperlink($translate('Configure'), $this->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']), ['class' => 'button']) ?>

@@ -3,6 +3,8 @@
 namespace SiteAddon\Mvc\Controller\Plugin;
 
 use Symfony\Component\Cache\Adapter\RedisAdapter;
+use Symfony\Component\Cache\Adapter\MemcachedAdapter;
+use Symfony\Component\Cache\Adapter\ApcuAdapter;
 use Symfony\Component\Cache\Adapter\PhpFilesAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\FilesystemTagAwareAdapter;
@@ -43,8 +45,17 @@ class CacheManager
     {
 
         if ($driver === 'redis' && !empty($namespace)) {
-            $redisClient = RedisAdapter::createConnection($namespace);
-            $this->cache = new RedisTagAwareAdapter($redisClient);
+            $client = RedisAdapter::createConnection($namespace);
+            $this->cache = new RedisTagAwareAdapter($client);
+        }elseif ($driver === 'memcached' && !empty($namespace)) {
+            $client = MemcachedAdapter::createConnection($namespace);
+            $itemsPool = new MemcachedAdapter($client, 'items', $defaultLifetime);
+            $tagsPool = new MemcachedAdapter($client, 'tags', $defaultLifetime);
+            $this->cache = new TagAwareAdapter($itemsPool, $tagsPool);
+        }elseif ($driver === 'apcu') {
+            $itemsPool = new ApcuAdapter('items', $defaultLifetime);
+            $tagsPool = new ApcuAdapter('tags', $defaultLifetime);
+            $this->cache = new TagAwareAdapter($itemsPool, $tagsPool);
         } else {
             if(!file_exists($this->cacheDir)){
                 mkdir($this->cacheDir, 0755, true);
@@ -75,7 +86,7 @@ class CacheManager
     public function prepCacheKey($request)
     {
 
-        if(!empty($request) && $request instanceof \Laminas\Http\Request){
+        if(!empty($request) && $request instanceof \Laminas\Http\Request){            
             $cacheKey = $request->getUri().'|';
             $cacheKey .= var_export($request->getPost(), True).'|';
             $cacheKey .= var_export($request->getQuery(), True).'|';

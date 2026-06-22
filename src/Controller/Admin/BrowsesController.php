@@ -19,7 +19,7 @@ use Omeka\Api\Response;
 use SiteAddon\Form\BrowseForm;
 use SiteAddon\TraitGeneral;
 
-class Browses extends AbstractActionController
+class BrowsesController extends AbstractActionController
 {
     use TraitGeneral;
 
