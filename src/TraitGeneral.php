@@ -62,7 +62,11 @@ trait TraitGeneral
     {
 
         AbstractDeviceParser::setVersionTruncation(AbstractDeviceParser::VERSION_TRUNCATION_NONE);
-        $userAgent = $_SERVER['HTTP_USER_AGENT'];
+        if(!empty($_SERVER['HTTP_USER_AGENT'])){
+            $userAgent = $_SERVER['HTTP_USER_AGENT'];
+        }else{
+            $userAgent = 'unknown';
+        }
         $clientHints = ClientHints::factory($_SERVER);
         $rc = new DeviceDetector($userAgent, $clientHints);
         $rc->parse();

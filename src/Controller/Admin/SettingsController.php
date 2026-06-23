@@ -69,11 +69,22 @@ class SettingsController extends AbstractActionController
         if ($this->userIsAllowed('SiteAddon\Controller\Admin\Settings', 'cleaner-cache')){
             $cache = $this->getServiceLocator()->get('CacheManager');
             $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
-            $cache->clear();
-            $message = new Message(
-                'Cache cleared success.' // @translate
-            );
-            $this->messenger()->addSuccess($message);
+            $cache->storage_init($this->getSets('siteaddon_cache_queries_driver'), $this->getSets('siteaddon_cache_queries_namespace'), $this->getSets('siteaddon_cache_life_time'), 'queries');
+            $spaces = $cache->getCacheSpaces();
+            if(!empty($spaces)){
+                foreach($spaces as $name){
+                    $cache->clear($name);
+                }
+                $message = new Message(
+                    'Cache cleared success.' // @translate
+                );
+                $this->messenger()->addSuccess($message);
+            }else{
+                $message = new Message(
+                    'Cache space not inited.' // @translate
+                );
+                $this->messenger()->addNotice($message);
+            }
         }else{
             $message = new Message(
                 'Clearing cache not allowed.' // @translate
@@ -87,6 +98,17 @@ class SettingsController extends AbstractActionController
     public function testCacheAction()
     {
 
+        $result['default'] = $this->testingCache('siteaddon_cache_driver', 'siteaddon_cache_namespace', 'default');
+        $result['queries'] = $this->testingCache('siteaddon_cache_queries_driver', 'siteaddon_cache_queries_namespace', 'queries');
+        $view = new ViewModel;
+        $view->setVariable('result', $result);
+        return $view;
+
+    }
+
+    private function testingCache($cfgdrive = 'siteaddon_cache_driver', $cfgnamespace = 'siteaddon_cache_namespace', $cachespace = 'default')
+    {
+
         $result['status'] = 'Cache no init!';
 
         $key = 'cache_test_key_1';
@@ -96,7 +118,7 @@ class SettingsController extends AbstractActionController
         $succes = [];
         try{
             $cache = $this->getServiceLocator()->get('CacheManager');
-            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'));
+            $cache->storage_init($this->getSets($cfgdrive), $this->getSets($cfgnamespace), $this->getSets('siteaddon_cache_life_time'), $cachespace);
             $result['status'] = 'Cache init.';
             $result['cache_driver'] = $this->getSets('siteaddon_cache_driver');
             $result['cache_namespace'] = $this->getSets('siteaddon_cache_namespace');
@@ -104,7 +126,7 @@ class SettingsController extends AbstractActionController
             $succes[] = True;
 
             try{
-                $cache->set($key, $val, 60);
+                $cache->set($key, $val, 60, [], $cachespace);
                 $result['status_set'] = 'Set cache succes.';
                 $succes[] = True;
             }catch(\Exception $e){
@@ -114,7 +136,7 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                $cached_val = $cache->get($key);
+                $cached_val = $cache->get($key, $cachespace);
                 $result['status_get'] = 'Get cache succes.';
                 if($cached_val === $val){
                     $result['cached_val'] = 'Cache value valid.';
@@ -130,7 +152,7 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                $cache->delete($key);
+                $cache->delete($key, $cachespace);
                 $result['status_delete'] = 'Delete test cache key succes.';
                 $succes[] = True;
             }catch(\Exception $e){
@@ -140,7 +162,7 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                $cache->set($key, $val, 60, $tags);
+                $cache->set($key, $val, 60, $tags, $cachespace);
                 $result['status_set_tag'] = 'Set cache with tag succes.';
                 $succes[] = True;
             }catch(\Exception $e){
@@ -150,7 +172,7 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                $cached_val = $cache->get($key);
+                $cached_val = $cache->get($key, $cachespace);
                 $result['status_get_tag'] = 'Get cache with tag succes.';
                 if($cached_val === $val){
                     $result['cached_val_tag'] = 'Cache value with tag valid.';
@@ -166,7 +188,7 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                $cache->invalidateTags($tags);
+                $cache->invalidateTags($tags, $cachespace);
                 $result['status_invalide'] = 'Set invalid test cache key with tag succes.';
                 $succes[] = True;
             }catch(\Exception $e){
@@ -176,10 +198,10 @@ class SettingsController extends AbstractActionController
             }
 
             try{
-                if($cache->get($key)){
+                if($cache->get($key, $cachespace)){
                     $succes[] = False;
                     $result['status_get_check'] = 'Test cache with tag exists.';
-                    $cache->delete($key);
+                    $cache->delete($key, $cachespace);
                     $result['status_get_check'] = 'Test cache with tag delete.';
                 }else{
                     $succes[] = True;
@@ -202,9 +224,7 @@ class SettingsController extends AbstractActionController
         }else{
             $result['status_all_tests'] = 'Succes';
         }
-        $view = new ViewModel;
-        $view->setVariable('result', $result);
-        return $view;
+        return $result;
 
     }
 
@@ -352,6 +372,19 @@ class SettingsController extends AbstractActionController
         ]);
 
         $form->add([
+            'name' => 'siteaddon_cache_life_time',
+            'type' => 'text',
+            'options' => [
+                'label' => 'Cache general life time', // @translate
+                'info' => 'If set 0 then disabled, set in seconds', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_life_time'),
+                'id' => 'siteaddon_cache_life_time',
+            ],
+        ]);
+
+        $form->add([
             'name' => 'siteaddon_cache_timeout_cleaner',
             'type' => 'text',
             'options' => [
@@ -362,6 +395,47 @@ class SettingsController extends AbstractActionController
             'attributes' => [
                 'value' => $this->getSets('siteaddon_cache_timeout_cleaner'),
                 'id' => 'siteaddon_cache_timeout_cleaner',
+            ],
+        ]);
+
+        $form->add([
+            'name' => "siteaddon_cache_queries_driver",
+            'type' => 'select',
+            'options' => [
+                'label' => 'Cache queries driver', // @translate
+                'value_options' => $this->getConf('cache_drive'),
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_queries_driver'),
+                'id' => 'siteaddon_cache_queries_driver',
+                'required' => true,
+            ],
+        ]);
+
+        $form->add([
+            'name' => 'siteaddon_cache_queries_namespace',
+            'type' => 'text',
+            'options' => [
+                'label' => 'Cache queries namespace', // @translate
+                'info' => 'Enter dir name or protcol:url:port, example: redis://127.0.0.1:6379.', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_queries_namespace'),
+                'id' => 'siteaddon_cache_queries_namespace',
+            ],
+        ]);
+
+
+        $form->add([
+            'name' => 'siteaddon_cache_queries_ttl',
+            'type' => 'text',
+            'options' => [
+                'label' => 'Cache queries TTL', // @translate
+                'info' => 'If set 0 then disabled, set in seconds', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_queries_ttl'),
+                'id' => 'siteaddon_cache_queries_ttl',
             ],
         ]);
 

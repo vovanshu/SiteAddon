@@ -86,7 +86,6 @@ class Module extends AbstractModule
 
         $resources = [
             Controller\Site\BrowseController::class,
-            Entity\Browses::class,
         ];
         $this->getAcl()->allow(
             null,
@@ -94,7 +93,10 @@ class Module extends AbstractModule
         );
         $this->getAcl()->allow(
             null,
-            ['SiteAddon\Api\Adapter\BrowsesAdapter'],
+            [
+                'SiteAddon\Api\Adapter\BrowsesAdapter',
+                'SiteAddon\Entity\Browses',
+            ],
             ['search', 'read']
         );
 
@@ -116,6 +118,9 @@ class Module extends AbstractModule
                 return;
             }
             if (!$request->isGet()) {
+                return;
+            }
+            if($this->getRoleCurrentUser() !== 'public'){
                 return;
             }
 
@@ -151,6 +156,9 @@ class Module extends AbstractModule
                 return;
             }            
             if (!$request->isGet()) {
+                return;
+            }
+            if($this->getRoleCurrentUser() !== 'public'){
                 return;
             }
             $excluded = $this->getItSets('siteaddon_cache_excluded');

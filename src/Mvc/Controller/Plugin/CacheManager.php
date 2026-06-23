@@ -18,7 +18,8 @@ class CacheManager
 
     use TraitGeneral;
 
-    private TagAwareCacheInterface $cache;
+    // private TagAwareCacheInterface $cache;
+    private $cache;
 
     protected $cacheKey;
 
@@ -40,22 +41,26 @@ class CacheManager
      * @param string $driver 'files' або 'redis'
      * @param string $namespace Example, 'redis://127.0.0.1:6379', 'app_cache'
      * @param int $defaultLifetime
+     * @param string $cachespace
      */
-    public function storage_init(string $driver = 'files', string $namespace = 'app_cache', $defaultLifetime = 3600)
+    public function storage_init(string $driver = 'files', string $namespace = 'app_cache', $defaultLifetime = 3600, string $cachespace = 'default')
     {
 
+        if(!empty($this->cache[$cachespace])){
+            return $this->cache[$cachespace];
+        }
         if ($driver === 'redis' && !empty($namespace)) {
             $client = RedisAdapter::createConnection($namespace);
-            $this->cache = new RedisTagAwareAdapter($client);
+            $this->cache[$cachespace] = new RedisTagAwareAdapter($client);
         }elseif ($driver === 'memcached' && !empty($namespace)) {
             $client = MemcachedAdapter::createConnection($namespace);
             $itemsPool = new MemcachedAdapter($client, 'items', $defaultLifetime);
             $tagsPool = new MemcachedAdapter($client, 'tags', $defaultLifetime);
-            $this->cache = new TagAwareAdapter($itemsPool, $tagsPool);
+            $this->cache[$cachespace] = new TagAwareAdapter($itemsPool, $tagsPool);
         }elseif ($driver === 'apcu') {
             $itemsPool = new ApcuAdapter('items', $defaultLifetime);
             $tagsPool = new ApcuAdapter('tags', $defaultLifetime);
-            $this->cache = new TagAwareAdapter($itemsPool, $tagsPool);
+            $this->cache[$cachespace] = new TagAwareAdapter($itemsPool, $tagsPool);
         } else {
             if(!file_exists($this->cacheDir)){
                 mkdir($this->cacheDir, 0755, true);
@@ -71,12 +76,22 @@ class CacheManager
 </IfModule>
 ");
             }
-            $this->cache = new FilesystemTagAwareAdapter(
+            $this->cache[$cachespace] = new FilesystemTagAwareAdapter(
                 $namespace,
                 $defaultLifetime,
                 $this->cacheDir // Path to cache dir
             );
         }
+    }
+
+    public function getCacheSpaces()
+    {
+    
+        if(!empty($this->cache)){
+            return array_keys($this->cache);
+        }
+        return Null;
+
     }
 
     /**
@@ -112,9 +127,9 @@ class CacheManager
     /**
      * Get cache
      */
-    public function get(string $key): mixed
+    public function get(string $key, string $cachespace = 'default'): mixed
     {
-        $item = $this->cache->getItem($key);
+        $item = $this->cache[$cachespace]->getItem($key);
         return $item->isHit() ? $item->get() : null;
     }
 
@@ -126,9 +141,9 @@ class CacheManager
      * @param int $ttl
      * @param array $tags
      */
-    public function set(string $key, mixed $value, int $ttl = 3600, array $tags = []): bool
+    public function set(string $key, mixed $value, int $ttl = 3600, array $tags = [], string $cachespace = 'default'): bool
     {
-        $item = $this->cache->getItem($key);
+        $item = $this->cache[$cachespace]->getItem($key);
         $item->set($value);
         $item->expiresAfter($ttl);
 
@@ -136,7 +151,7 @@ class CacheManager
             $item->tag($tags);
         }
 
-        return $this->cache->save($item);
+        return $this->cache[$cachespace]->save($item);
     }
 
     /**
@@ -146,9 +161,9 @@ class CacheManager
      * @param int $ttl time life
      * @param array $tags
      */
-    public function remember(string $key, callable $callback, int $ttl = 3600, array $tags = []): mixed
+    public function remember(string $key, callable $callback, int $ttl = 3600, array $tags = [], string $cachespace = 'default'): mixed
     {
-        return $this->cache->get($key, function (ItemInterface $item) use ($callback, $ttl, $tags) {
+        return $this->cache[$cachespace]->get($key, function (ItemInterface $item) use ($callback, $ttl, $tags) {
             $item->expiresAfter($ttl);
             
             if (!empty($tags)) {
@@ -162,9 +177,9 @@ class CacheManager
     /**
      * Delete cache by key
      */
-    public function delete(string $key): bool
+    public function delete(string $key, string $cachespace = 'default'): bool
     {
-        return $this->cache->deleteItem($key);
+        return $this->cache[$cachespace]->deleteItem($key);
     }
 
     /**
@@ -172,17 +187,17 @@ class CacheManager
      * 
      * @param array $tags
      */
-    public function invalidateTags(array $tags): bool
+    public function invalidateTags(array $tags, string $cachespace = 'default'): bool
     {
-        return $this->cache->invalidateTags($tags);
+        return $this->cache[$cachespace]->invalidateTags($tags);
     }
 
     /**
      * Clear cache
      */
-    public function clear(): bool
+    public function clear(string $cachespace = 'default'): bool
     {
-        return $this->cache->clear();
+        return $this->cache[$cachespace]->clear();
     }
 
     public function cleanerCache()

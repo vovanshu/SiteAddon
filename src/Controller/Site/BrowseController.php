@@ -234,17 +234,21 @@ class BrowseController extends AbstractActionController
         $qb = $this->getConnection()->createQueryBuilder();
         $expr = $qb->expr();
 
+        $prefixCacheKey = '';
         $qb->from('value', 'value');
         $qb->where($expr->eq('value.property_id', ':propertyId'));
         $qb->setParameter('propertyId', $propertyId);
+        $prefixCacheKey .= 'propertyId='.$propertyId.'|';
         if(!$this->getAcl()->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')){
             $qb->leftJoin('value', 'resource', 'resource', $expr->eq('resource.id', 'value.resource_id'));
             $qb->andWhere($expr->eq('resource.is_public', '1'));
+            $prefixCacheKey .= 'isPublic|';
         }
         if(!empty($query['site_id']) && !empty($query['site_attachments_only'])){
             $qb->leftJoin('value', 'item_site', 'item_site', $expr->eq('value.resource_id', 'item_site.item_id'));
             $qb->andWhere($expr->eq('item_site.site_id', ':siteId'));
             $qb->setParameter('siteId', $query['site_id']);
+            $prefixCacheKey .= 'siteId='.$query['site_id'].'|';
         }
 
         $pageby = $this->getSets('siteaddon_skiplink_pageby');   
@@ -254,13 +258,8 @@ class BrowseController extends AbstractActionController
         $countsQb->select("CASE WHEN UPPER(LEFT(TRIM(value.value), 1)) REGEXP '^[$pageby]' THEN UPPER(LEFT(TRIM(value.value), 1)) ELSE '[OTHER]' END AS val");
         $countsQb->addSelect("COUNT(DISTINCT value.value) AS total");
         $countsQb->groupBy("CASE WHEN UPPER(LEFT(TRIM(value.value), 1)) REGEXP '^[$pageby]' THEN UPPER(LEFT(TRIM(value.value), 1)) ELSE '[OTHER]' END");
-        // $countsQb = $this->getConnection();
-        // $rc = $countsQb->executeQuery($queryCounts)->fetchAllAssociative();
-        // $r['total'] = array_sum(array_column($rc, 'total'));
-        // $countsQb->select("UPPER(LEFT(TRIM(value.value), 1)) AS val");
-        // $countsQb->addSelect("COUNT(value.value) AS total");
-        $rc = $countsQb->execute()->fetchAllAssociative();
 
+        $rc = $this->executQuery($prefixCacheKey, $propertyId, $query, $countsQb);
         $r['counts'] = [];
         foreach($rc as $rcv){
             if(isset($rcv['total'])){
@@ -269,7 +268,6 @@ class BrowseController extends AbstractActionController
                 $r['exists'][] = $rcv['val'];
             }
         }
-        // $r['total'] = array_sum($r['counts']);
 
         $countQb = clone $qb;
 
@@ -285,15 +283,8 @@ class BrowseController extends AbstractActionController
             }
         }
 
-        // $countQb = clone $qb;
-        $contentCount = $countQb->execute()->fetchOne();
-        $r['total'] = $contentCount;
-        
-        // if (!empty($this->optionsCurrent['locale'])) {
-        //     $qb->select($val = 'value.value AS val')
-        //         ->andWhere($expr->in('value.lang', ':locales'))
-        //         ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
-        // } else {
+        $rc = $this->executQuery($prefixCacheKey, $propertyId, $query, $countQb, 'fetchOne');
+        $r['total'] = $rc;
     
         $qb->addSelect("COUNT(value.resource_id) AS total");
         $qb->orderBy('val', $query['sort_order']);
@@ -301,20 +292,39 @@ class BrowseController extends AbstractActionController
 
         $this->limitQuery($qb, $query);
 
-        $rc = $qb->execute()->fetchAllAssociative();
+        $rc = $this->executQuery($prefixCacheKey, $propertyId, $query, $qb);
+
         $r['content'] = [];
         foreach($rc as $rcv){
             $r['content'][$rcv['val']] = $rcv['total'];
         }
-        // $r['total'] = count($r['content']);
 
         if($this->isAppDevMode()){
-            // $r['counts_SQL'] = $queryCounts;
             $r['counts_SQL'] = $countsQb->getSQL();
             $r['total_SQL'] = $countQb->getSQL();
             $r['content_SQL'] = $qb->getSQL();
         }
         return $r;
+
+    }
+
+    private function executQuery($prefixCacheKey, $propertyId, $query, $qc, $result = 'fetchAllAssociative')
+    {
+
+        $keyCache = md5($prefixCacheKey.$qc->getSQL());
+        $tags = ['site-'.$query['site_id'], 'SQL_Result', 'browses', 'values-'.$propertyId];
+        if($this->getSets('siteaddon_cache_enable') == 'true'){
+            $cache = $this->getServiceLocator()->get('CacheManager');
+            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'), 'queries');
+            $rc = $cache->get($keyCache, 'queries');
+        }
+        if(empty($rc)){
+            $rc = $qc->execute()->$result();
+        }
+        if(!empty($rc) && $this->getSets('siteaddon_cache_enable') == 'true'){
+            $cache->set($keyCache, $rc, intval($this->getSets('siteaddon_cache_ttl')), $tags, 'queries');
+        }
+        return $rc;
 
     }
 
@@ -430,17 +440,18 @@ class BrowseController extends AbstractActionController
         // $SQL .= ' GROUP BY val ORDER BY val ASC';
         // $contentSQL .= " LIMIT {$query['offset']},{$query['limit']};";
 
+        $keyCache = md5($SQL);
+        $tags = ['site-'.$query['site_id'], 'SQL_Result', 'browses', 'values-'.$propertyId];
         if($this->getSets('siteaddon_cache_enable') == 'true'){
             $cache = $this->getServiceLocator()->get('CacheManager');
-            $keyCache = md5($SQL);
-            $rc = $cache->get($keyCache);
+            $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'), $this->getSets('siteaddon_cache_life_time'), 'queries');
+            $rc = $cache->get($keyCache, 'queries');
         }
         if(empty($rc)){
             $rc = $this->getConnection()->prepare($SQL)->executeQuery()->fetchAllAssociative();
         }
         if(!empty($rc) && $this->getSets('siteaddon_cache_enable') == 'true'){
-            $tags = ['site-'.$query['site_id'], 'SQL_Result', 'browses', 'values-'.$propertyId];
-            $cache->set($keyCache, $rc, intval($this->getSets('siteaddon_cache_ttl')), $tags);
+            $cache->set($keyCache, $rc, intval($this->getSets('siteaddon_cache_ttl')), $tags, 'queries');
         }
 
         $r['counts'] = array_fill_keys($pageby, 0);

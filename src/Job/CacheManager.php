@@ -16,11 +16,12 @@ class CacheManager extends AbstractJob
     {
 
         $action = $this->getArg('action');
+        $cachespace = $this->getArg('cachespace', 'default');
         if($action == 'clear'){
             try {
                 $cache = $this->getServiceLocator()->get('CacheManager');
                 $cache->storage_init($this->getSets('siteaddon_cache_driver'), $this->getSets('siteaddon_cache_namespace'));
-                $result = $cache->clear();
+                $result = $cache->clear($cachespace);
                 if ($result) {
                     $this->getLogger()->notice('CacheManager - cache clear succes');
                 }else{
