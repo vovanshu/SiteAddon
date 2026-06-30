@@ -275,18 +275,13 @@ return [
             'siteaddon_cache_life_time' => 3600,
             // 'siteaddon_cache_driver' => 'files',
             // 'siteaddon_cache_namespace' => 'app_cache',
-            // 'siteaddon_cache_driver' => 'redis',
-            'siteaddon_cache_driver' => 'memcached',
-            // 'siteaddon_cache_namespace' => 'redis://:SpQMzczssuoTDoYIv2KbmzLmCWUcMn6k9qgiiziMo11UmZANmNmSSKKC5kPyVHji/kWUOsvC3wKUEKZETrS7DPFQuXlkaU8mejQR7RQ+cSqAYhow+1r4hDPS@10.0.111.156:6379',
-            // 'siteaddon_cache_namespace' => 'redis://127.0.0.1:6379',
-            'siteaddon_cache_namespace' => 'memcached://127.0.0.1:11211',
-            'siteaddon_cache_queries_driver' => 'memcached',
-            'siteaddon_cache_queries_namespace' => 'memcached://127.0.0.1:11211',
+            'siteaddon_cache_driver' => 'redis',
+            'siteaddon_cache_namespace' => 'redis://127.0.0.1:6379',
+            // 'siteaddon_cache_namespace' => 'memcached://127.0.0.1:11211',
+            'siteaddon_cache_queries_driver' => 'redis',
+            'siteaddon_cache_queries_namespace' => 'redis://127.0.0.1:6379',
             'siteaddon_cache_timeout_cleaner' => 0,
             'siteaddon_cache_last_cleaned' => 0,
-            'siteaddon_cache_used' => '/page
-/item
-/browse',
             'siteaddon_cache_excluded' => '/admin
 /files
 /api

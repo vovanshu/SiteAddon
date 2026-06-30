@@ -4,6 +4,9 @@
  * @var array $counts
  * @var array $query
  */
+
+$translate = $this->plugin('translate');
+
 if(!empty($counts)){
 
     $pagination = [];
@@ -23,16 +26,25 @@ if(!empty($pagination)){
 
     $baseUrl = $this->url(null, [], true) . '?begin=';
     $initial = $this->params()->fromQuery('begin');
-    $active = $initial ? mb_strtolower($initial) : 'A';
+    $active = $initial ? mb_strtoupper($initial) : '';
 ?>
 <div class="pagination-skip-links-wrapper">
     <ul class="pagination-skip-links">
 <?php
         foreach ($pagination as $page => $total){
-            if($total){
-                echo '<li class="pagination-link"><a href="'.$baseUrl.rawurlencode($page).'">'.$page.' ('.$total.')</a></li>';
+                $active_page = '';
+            if($active == $page){
+                $active_page = ' active';
+            }
+            if($page == '[OTHER]'){
+                $label = $translate('[OTHER]');
             }else{
-                echo '<li class="pagination-link"><span>'.$page.'</span></li>';
+                $label = $page;
+            }
+            if($total){
+                echo '<li class="pagination-link'.$active_page.'"><a href="'.$baseUrl.rawurlencode($page).'">'.$page.' ('.$total.')</a></li>';
+            }else{
+                echo '<li class="pagination-link'.$active_page.'"><span>'.$page.'</span></li>';
             }
         }
 ?>

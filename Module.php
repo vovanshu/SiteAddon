@@ -16,12 +16,12 @@ require_once __DIR__ . '/src/TraitModule.php';
 
 use Laminas\EventManager\Event;
 use Laminas\EventManager\SharedEventManagerInterface;
-use Laminas\ModuleManager\ModuleEvent;
+// use Laminas\ModuleManager\ModuleEvent;
 use Laminas\View\Renderer\PhpRenderer;
 use Laminas\Mvc\MvcEvent;
 use Omeka\Module\AbstractModule;
 use Omeka\Permissions\Acl;
-use Omeka\Api\Representation\UserRepresentation;
+// use Omeka\Api\Representation\UserRepresentation;
 use SiteAddon\TraitGeneral;
 use SiteAddon\TraitModule;
 
@@ -34,30 +34,6 @@ class Module extends AbstractModule
 
     use TraitGeneral;
     use TraitModule;
-
-    public function onBootstrap(MvcEvent $event)
-    {
-
-        $this->mvcEvent = $event;
-        $application = $event->getApplication();
-        $this->setServiceLocator($application->getServiceManager());
-        $this->attachListeners($this->getServiceLocator()->get('SharedEventManager'));
-        $this->addDefAclRules();
-        
-        $eventManager = $application->getEventManager();
-        $eventManager->attach(
-            MvcEvent::EVENT_ROUTE,
-            [$this, 'cacheGet'],
-            1000
-        );
-
-        $eventManager->attach(
-            MvcEvent::EVENT_FINISH,
-            [$this, 'cacheSet'],
-            -1000
-        );
-
-    }
 
     /**
      * Add ACL rules for this module.
@@ -107,6 +83,22 @@ class Module extends AbstractModule
 
         return $this->redirecToURL($renderer->url('admin/site-addon/default', ['controller' => 'settings', 'action' => 'edit']));
 
+    }
+
+    protected function attachAppListeners($appEventManager)
+    {
+
+        $appEventManager->attach(
+            MvcEvent::EVENT_ROUTE,
+            [$this, 'cacheGet'],
+            1000
+        );
+
+        $appEventManager->attach(
+            MvcEvent::EVENT_FINISH,
+            [$this, 'cacheSet'],
+            -1000
+        );
     }
 
     public function cacheGet(MvcEvent $event)
@@ -163,19 +155,12 @@ class Module extends AbstractModule
             }
             $excluded = $this->getItSets('siteaddon_cache_excluded');
             $excluded = $this->stringToList($excluded);
-            // $used = $this->getItSets('siteaddon_cache_used');
-            // $used = $this->stringToList($used);
             $path = $request->getUri()->getPath();
             foreach ($excluded as $prefix) {
                 if (str_starts_with($path, $prefix)) {
                     return;
                 }
             }
-            // foreach ($used as $prefix) {
-                // if (!str_starts_with($path, $prefix)) {
-                    // return;
-                // }
-            // }
             $siteSlug = $this->getStatus()->getRouteParam('site-slug');
             $tags = ['site-'.$siteSlug, 'pages'] + explode('/', $path);
             $response = $event->getResponse();
@@ -183,10 +168,6 @@ class Module extends AbstractModule
                 return;
             }
 
-            
-            // print_r(get_class_methods($request));
-            // print_r(get_class_methods($response));
-            // print_r($response->getHeaders()->toArray());
             $contentType = $response->getHeaders()->get('Content-Type');
             if (!empty($contentType)) {
                 if (str_starts_with($contentType->getFieldValue(), 'application/json')) {
@@ -201,7 +182,16 @@ class Module extends AbstractModule
             
             $cache = $this->getServiceLocator()->get('CacheManager');
             $cache->set($cache->getCacheKey(), $html, intval($this->getSets('siteaddon_cache_ttl')), $tags);
-            $cache->cleanerCache();
+                    
+            $timeout = $this->getSets('siteaddon_cache_timeout_cleaner');
+            $last = $this->getSets('siteaddon_cache_last_cleaned');
+            $current = date('U');
+            if($timeout > 0 && $last + $timeout < $current){
+                if($last > 0){
+                    $cache->cleanerCache('default');
+                }
+                $this->setSets('siteaddon_cache_last_cleaned', $current);
+            }
         }
 
     }
@@ -213,6 +203,12 @@ class Module extends AbstractModule
             '*',
             'view.layout',
             [$this, 'handlerView']
+        );
+
+        $sharedEventManager->attach(
+            '*',
+            'api.search.query.finalize',
+            [$this, 'handlerSearchQuery']
         );
 
         $sharedEventManager->attach(
@@ -238,6 +234,15 @@ class Module extends AbstractModule
             'form.add_input_filters',
             [$this, 'handleSettingsFilters']
         );
+
+    }
+
+    public function handlerSearchQuery(Event $event): void
+    {
+
+        $qb = $event->getParam('queryBuilder');
+        $request = $event->getParam('request');
+        $RequestContent = $request->getContent();
 
     }
 
@@ -315,12 +320,12 @@ class Module extends AbstractModule
     public function appendFieldsSettings(Event $event): void
     {
 
-        // if($this->getSets('siteaddon_in_global_settings') == 'true'){
+        if($this->getSets('siteaddon_in_global_settings') == 'true'){
             $fieldset = new Form\SettingsFieldset;
             $fieldset->setServiceLocator($this->getServiceLocator());
             $fieldset->addFields($event->getTarget());
             $this->memFilterAllowEmpty($fieldset->memFilterAllowEmpty());
-        // }
+        }
 
     }
 

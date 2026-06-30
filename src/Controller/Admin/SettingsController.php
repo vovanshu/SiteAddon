@@ -385,6 +385,19 @@ class SettingsController extends AbstractActionController
         ]);
 
         $form->add([
+            'name' => 'siteaddon_cache_excluded',
+            'type' => 'textarea',
+            'options' => [
+                'label' => 'Cache expluded', // @translate
+                'info' => 'Enter exlude one per line', // @translate
+            ],
+            'attributes' => [
+                'value' => $this->getSets('siteaddon_cache_excluded'),
+                'id' => 'siteaddon_cache_excluded',
+            ],
+        ]);
+
+        $form->add([
             'name' => 'siteaddon_cache_timeout_cleaner',
             'type' => 'text',
             'options' => [

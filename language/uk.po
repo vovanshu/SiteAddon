@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-17 09:54+0300\n"
-"PO-Revision-Date: 2026-06-17 09:55+0300\n"
+"POT-Creation-Date: 2026-06-23 14:04+0300\n"
+"PO-Revision-Date: 2026-06-23 14:07+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: uk\n"
@@ -20,7 +20,11 @@ msgstr ""
 
 #: src/Site/Navigation/Link/Browses.php:35
 msgid "[Missing Browse]"
-msgstr ""
+msgstr "[Відсутній Перегляд]"
+
+#: view/browses/common/skiplinks.phtml:21
+msgid "[OTHER]"
+msgstr "[ІНШІ]"
 
 #: view/common/navigation-link-form/browses.phtml:23
 msgid "Browses not found"
@@ -45,8 +49,9 @@ msgstr ""
 #: view/site-addon/admin/browses/browse.phtml:33
 #: view/site-addon/admin/settings/backuping.phtml:14
 #: view/site-addon/admin/settings/backups.phtml:15
-#: view/site-addon/admin/settings/edit.phtml:29
+#: view/site-addon/admin/settings/edit.phtml:32
 #: view/site-addon/admin/settings/restore.phtml:14
+#: view/site-addon/admin/settings/test-cache.phtml:15
 msgid "Site Additions"
 msgstr "Розширення Сайту"
 
@@ -173,10 +178,15 @@ msgid "Update Locale template"
 msgstr ""
 
 #: view/site-addon/admin/settings/edit.phtml:25
-msgid "Cleaner cache"
+#: view/site-addon/admin/settings/test-cache.phtml:15
+msgid "Test cache"
 msgstr ""
 
-#: view/site-addon/admin/settings/edit.phtml:35
+#: view/site-addon/admin/settings/edit.phtml:28
+msgid "Clean cache"
+msgstr ""
+
+#: view/site-addon/admin/settings/edit.phtml:38
 msgid "Maintenance"
 msgstr ""
 
@@ -205,83 +215,122 @@ msgstr ""
 msgid "Update Locale template not allowed."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:75
-msgid "Clearing cache not allowed,."
+#: src/Controller/Admin/SettingsController.php:79
+msgid "Cache cleared success."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:92
+#: src/Controller/Admin/SettingsController.php:84
+msgid "Cache space not inited."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:90
+msgid "Clearing cache not allowed."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:240
 msgid "Reconfigure in Global Settings"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:106
+#: src/Controller/Admin/SettingsController.php:254
 msgid "Reconfigure in Site Settings"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:120
+#: src/Controller/Admin/SettingsController.php:268
 msgid "Browse Enable"
 msgstr "Увімкнути Перегляди"
 
-#: src/Controller/Admin/SettingsController.php:135
+#: src/Controller/Admin/SettingsController.php:283
 #: src/Form/SiteSettingsFieldset.php:38 src/Form/SettingsFieldset.php:81
 msgid "Browse template path"
 msgstr "Шлях шаблону Перегляду"
 
-#: src/Controller/Admin/SettingsController.php:149
+#: src/Controller/Admin/SettingsController.php:297
 #: src/Form/SiteSettingsFieldset.php:52 src/Form/SettingsFieldset.php:96
 msgid "Browse template path (Mobile)"
 msgstr "Шлях шаблону Перегляду (Мобільні)"
 
-#: src/Controller/Admin/SettingsController.php:163
+#: src/Controller/Admin/SettingsController.php:311
 #: src/Form/SiteSettingsFieldset.php:66 src/Form/SettingsFieldset.php:110
 msgid "Browse template path (Bot)"
 msgstr "Шлях шаблону Перегляду (Бот)"
 
-#: src/Controller/Admin/SettingsController.php:176
+#: src/Controller/Admin/SettingsController.php:324
 #: src/Form/SettingsFieldset.php:22
 msgid "Cache Enable"
 msgstr "Увімкнути Кеш"
 
-#: src/Controller/Admin/SettingsController.php:191
+#: src/Controller/Admin/SettingsController.php:338
+msgid "Cache driver"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:352
+msgid "Cache namespace"
+msgstr "Кеш простір імені"
+
+#: src/Controller/Admin/SettingsController.php:353
+#: src/Controller/Admin/SettingsController.php:420
+msgid "Enter dir name or protcol:url:port, example: redis://127.0.0.1:6379."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:365
 #: src/Form/SettingsFieldset.php:38
 msgid "Cache TTL"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:192
-#: src/Controller/Admin/SettingsController.php:206
+#: src/Controller/Admin/SettingsController.php:366
+#: src/Controller/Admin/SettingsController.php:379
+#: src/Controller/Admin/SettingsController.php:393
+#: src/Controller/Admin/SettingsController.php:434
 #: src/Form/SettingsFieldset.php:39 src/Form/SettingsFieldset.php:53
 msgid "If set 0 then disabled, set in seconds"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:205
+#: src/Controller/Admin/SettingsController.php:378
+msgid "Cache general life time"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:392
 #: src/Form/SettingsFieldset.php:52
 msgid "Cache timeout cleaner"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:218
+#: src/Controller/Admin/SettingsController.php:405
+msgid "Cache queries driver"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:419
+msgid "Cache queries namespace"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:433
+msgid "Cache queries TTL"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:446
 msgid "Schema Enable"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:233
-msgid "Alphabet cyrillic for property values Browse"
+#: src/Controller/Admin/SettingsController.php:460
+msgid "String for create pagination by chars"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:251
+#: src/Controller/Admin/SettingsController.php:478
 msgid "Settings save successfully."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:301
+#: src/Controller/Admin/SettingsController.php:528
 msgid "Restore successfully."
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:304
+#: src/Controller/Admin/SettingsController.php:531
 msgid "Restore failed!"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:307
+#: src/Controller/Admin/SettingsController.php:534
 msgid "Restore failed - file no found!"
 msgstr ""
 
-#: src/Controller/Admin/SettingsController.php:339
+#: src/Controller/Admin/SettingsController.php:566
 msgid "File backup successfully deleted."
 msgstr ""
 
@@ -376,16 +425,36 @@ msgstr ""
 msgid "A name cannot be empty."
 msgstr ""
 
-#: config/module.config.php:149
+#: config/module.config.php:152
 msgid "Schema"
 msgstr ""
 
-#: config/module.config.php:292
+#: config/module.config.php:308
 msgid "General Items list with metadata"
 msgstr ""
 
-#: config/module.config.php:293
+#: config/module.config.php:309
 msgid "List of values"
+msgstr ""
+
+#: config/module.config.php:310
+msgid "List of values V2"
+msgstr ""
+
+#: config/module.config.php:318
+msgid "Local files"
+msgstr ""
+
+#: config/module.config.php:319
+msgid "Redis server"
+msgstr ""
+
+#: config/module.config.php:320
+msgid "Memcached server"
+msgstr ""
+
+#: config/module.config.php:321
+msgid "APC User Cache for PHP"
 msgstr ""
 
 #: view/site-addon/admin/settings/restore-confirm.phtml:3

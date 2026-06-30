@@ -200,19 +200,11 @@ class CacheManager
         return $this->cache[$cachespace]->clear();
     }
 
-    public function cleanerCache()
+    public function cleanerCache(string $cachespace = 'default')
     {
         
-        $timeout = $this->getSets('siteaddon_cache_timeout_cleaner');
-        $last = $this->getSets('siteaddon_cache_last_cleaned');
-        $current = date('U');
-        if($timeout > 0 && $last + $timeout < $current){
-            if($last > 0){
-                $jobDispatcher = $this->getServiceLocator()->get('Omeka\JobDispatcher');
-                $jobDispatcher->dispatch(\SiteAddon\Job\CacheManager::class, ['action' => 'clear']);
-            }
-            $this->setSets('siteaddon_cache_last_cleaned', $current);
-        }
+        $jobDispatcher = $this->getServiceLocator()->get('Omeka\JobDispatcher');
+        $jobDispatcher->dispatch(\SiteAddon\Job\CacheManager::class, ['action' => 'clear', 'cachespace' => $cachespace]);
 
     }
 }

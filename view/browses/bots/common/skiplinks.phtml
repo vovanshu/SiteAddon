@@ -4,62 +4,47 @@
  * @var array $counts
  * @var array $query
  */
+
+$translate = $this->plugin('translate');
+
 if(!empty($counts)){
 
     $pagination = [];
-    $pg_numbers = False;
-    $pg_latins = False;
-    $pg_cyrillic = False;
-    $pages_numbers['0-9'] = false;
-    $pages_latins = array_fill_keys(range('A', 'Z'), false);
-    $pages_cyrillic = array_fill_keys($settings['alphabet_cyrillic'], false);
-    foreach ($counts as $id => $vals) {
-        
-        if (preg_match('/[0-9]/', $vals['val'])) {
-            // echo $vals['val']."  - Містить числа<br>";
-            $pg_numbers = True;
-            $pages_numbers['0-9'] = $vals['total'];
-        }
-        
-        if (preg_match('/[a-zA-Z]/', $vals['val'])) {
-            // echo $vals['val']."  - Містить латиницю<br>";
-            $pg_latins = True;
-            $pages_latins[$vals['val']] = $vals['total'];
-        }
-        
-        if (preg_match('/\p{Cyrillic}/u', $vals['val'])) {
-            // echo $vals['val']."  - Містить кирилицю<br>";
-            $pg_cyrillic = True;
-            $pages_cyrillic[$vals['val']] = $vals['total'];
+    foreach($skiplink_pageby as $v){
+        if(!empty($counts[$v])){
+            $pagination[$v] = $counts[$v];
+        }else{
+            $pagination[$v] = Null;
         }
     }
-    if($pg_numbers){
-        $pagination = array_merge($pagination, $settings['alphabet_cyrillic']);
-    }
-    if($pg_latins){
-        $pagination = array_merge($pagination, $pages_latins);
-    }
-    if($pg_cyrillic){
-        $pagination = array_merge($pagination, $pages_cyrillic);
+    if(!empty($counts['[OTHER]'])){
+        $pagination['[OTHER]'] = $counts['[OTHER]'];
     }
 }
 
 if(!empty($pagination)){
 
-    // print_r($pagination);
-
     $baseUrl = $this->url(null, [], true) . '?begin=';
     $initial = $this->params()->fromQuery('begin');
-    $active = $initial ? mb_strtolower($initial) : 'A';
+    $active = $initial ? mb_strtoupper($initial) : '';
 ?>
 <div class="pagination-skip-links-wrapper">
     <ul class="pagination-skip-links">
 <?php
         foreach ($pagination as $page => $total){
-            if($total){
-                echo '<li class="pagination-link"><a href="'.$baseUrl.rawurlencode($page).'">'.$page.' ('.$total.')</a></li>';
+                $active_page = '';
+            if($active == $page){
+                $active_page = ' active';
+            }
+            if($page == '[OTHER]'){
+                $label = $translate('[OTHER]');
             }else{
-                echo '<li class="pagination-link"><span>'.$page.'</span></li>';
+                $label = $page;
+            }
+            if($total){
+                echo '<li class="pagination-link'.$active_page.'"><a href="'.$baseUrl.rawurlencode($page).'">'.$page.' ('.$total.')</a></li>';
+            }else{
+                echo '<li class="pagination-link'.$active_page.'"><span>'.$page.'</span></li>';
             }
         }
 ?>
