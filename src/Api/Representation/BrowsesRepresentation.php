@@ -93,7 +93,7 @@ class BrowsesRepresentation extends AbstractEntityRepresentation
         return $url(
             'admin/site-addon/id',
             [
-                'controller' => 'browses',
+                'controller' => $this->getControllerName(),
                 'action' => $action ?: 'show',
                 'id' => $this->id(),
             ],

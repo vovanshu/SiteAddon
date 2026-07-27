@@ -60,10 +60,16 @@ trait TraitModule
     public function onBootstrap(MvcEvent $event)
     {
 
+        parent::onBootstrap($event);
         $this->mvcEvent = $event;
         $this->setServiceLocator($event->getApplication()->getServiceManager());
         $this->attachAppListeners($event->getApplication()->getEventManager());
         $this->attachListeners($this->getServiceLocator()->get('SharedEventManager'));
+
+        if (PHP_SAPI === 'cli' && !$event->getRouteMatch()) {
+            $event->setRouteMatch(new \Laminas\Router\Http\RouteMatch([]));
+        }
+        $this->attachRoutes();
         $this->addDefAclRules();
 
     }
@@ -96,6 +102,13 @@ trait TraitModule
      * SharedEventManager attach Listeners.
      */
     protected function attachListeners(SharedEventManagerInterface $sharedEventManager)
+    {
+    }
+
+    /**
+     * Defines routes.
+     */
+    protected function attachRoutes(): void
     {
     }
 

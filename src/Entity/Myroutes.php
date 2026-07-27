@@ -1,0 +1,133 @@
+<?php declare(strict_types=1);
+
+namespace SiteAddon\Entity;
+
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Omeka\Entity\AbstractEntity;
+
+/**
+ * A table with the name `site_addon_myroutes` may create an issue in Doctrine 2, so "site_addon_browse"
+ * is used to avoid quoting all queries.
+ *
+ * @Entity
+ * @Table(
+ *     name="`site_addon_myroutes`"
+ * )
+ */
+class Myroutes extends AbstractEntity
+{
+    /**
+     * @var int
+     *
+     * @Id
+     * @Column(
+     *     type="integer"
+     * )
+     * @GeneratedValue
+     */
+    protected $id;
+
+    /**
+     * @var string
+     *
+     * @Name
+     * @Column(
+     *     length=50,
+     *     unique=true
+     * )
+     */
+    protected $name;
+
+    /**
+     * @var int
+     *
+     * @Active
+     * @Column(
+     *     type="integer"
+     * )
+     */
+    protected $active;
+
+    /**
+     * @var string
+     *
+     * @Type
+     * @Column(
+     *     length=50
+     * )
+     */
+    protected $type;
+
+    /**
+     * @var string
+     *
+     * @Content
+     * @Column(
+     * )
+     */
+    protected $content;
+
+
+    public function __construct()
+    {
+    }
+
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    public function setName($name): self
+    {
+        $this->name = $name;
+        return $this;
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+
+    public function setActive($active): self
+    {
+        $this->active = (bool) $active;
+        return $this;
+    }
+
+    public function getActive(): bool
+    {
+        return (bool) $this->active;
+    }
+
+    public function setType($type): self
+    {
+        $this->type = $type;
+        return $this;
+    }
+
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    public function setContent($content): self
+    {
+        if(!empty($content)){
+            $this->content = json_encode($content);
+        }else{
+            $this->content = Null;
+        }
+        return $this;
+    }
+
+    public function getContent(): ?array
+    {
+        if(!empty($rc = $this->content)){
+            return json_decode($rc, True);
+        }
+        return [];
+    }
+
+}

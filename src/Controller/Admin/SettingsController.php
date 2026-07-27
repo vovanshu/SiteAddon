@@ -516,7 +516,7 @@ class SettingsController extends AbstractActionController
     {
 
         $settings = $this->getConf('settings');
-        $tables = ['site_addon_browse', 'site_addon_schema'];
+        $tables = ['site_addon_browse', 'site_addon_schema', 'site_addon_myroutes'];
         $path = $this->getConf('backups');
         $r = $this->backuping_data($settings, $tables, $path);
         $view = new ViewModel;

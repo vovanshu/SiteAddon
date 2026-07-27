@@ -1,0 +1,192 @@
+<?php declare(strict_types=1);
+
+namespace SiteAddon\Api\Adapter;
+
+use Doctrine\ORM\QueryBuilder;
+use Omeka\Api\Adapter\AbstractEntityAdapter;
+use Omeka\Api\Request;
+use Omeka\Entity\EntityInterface;
+use Omeka\Stdlib\ErrorStore;
+use Omeka\Stdlib\Message;
+use SiteAddon\Api\Representation\MyroutesRepresentation;
+use SiteAddon\Entity\Myroutes;
+use SiteAddon\TraitGeneral;
+
+class MyroutesAdapter extends AbstractEntityAdapter
+{
+    // use QueryBuilder;
+    use TraitGeneral;
+
+    protected $sortFields = [
+        'name' => 'name',
+    ];
+
+    protected $scalarFields = [
+        'id' => 'id',
+        'name' => 'name',
+        'active' => 'active',
+        'type' => 'type',
+        'content' => 'content',
+    ];
+
+    public function getResourceName()
+    {
+        return 'myroutes';
+    }
+
+    public function getRepresentationClass()
+    {
+        return MyroutesRepresentation::class;
+    }
+
+    public function getEntityClass()
+    {
+        return Myroutes::class;
+    }
+
+    public function buildQuery(QueryBuilder $qb, array $query): void
+    {
+        $expr = $qb->expr();
+
+        if (isset($query['name'])) {
+            $qb->andWhere($qb->expr()->eq(
+                "omeka_root.name",
+                $qb->createNamedParameter($query['name'])
+            ));
+        }
+
+        if (isset($query['active'])) {
+            $qb->andWhere($qb->expr()->eq(
+                "omeka_root.active",
+                $qb->createNamedParameter($query['active'])
+            ));
+        }
+
+    }
+
+    public function sortQuery(QueryBuilder $qb, array $query): void
+    {
+        parent::sortQuery($qb, $query);
+    }
+
+    public function hydrate(Request $request, EntityInterface $entity, ErrorStore $errorStore): void
+    {
+
+        if ($this->shouldHydrate($request, 'o:name')) {
+            $name = $request->getValue('o:name');
+            if (!empty($name)) {
+                $name = trim($name);
+                $name = htmlspecialchars($name);
+                $entity->setName($name);
+            }
+        }
+
+        if ($this->shouldHydrate($request, 'o:active')) {
+            $active = (bool) $request->getValue('o:active', $entity->getActive());
+            // if ($active !== $entity->getActive()) {
+                $entity->setActive($active);
+            // }
+        }
+
+        if ($this->shouldHydrate($request, 'o:type')) {
+            $type = $request->getValue('o:type', $entity->getType());
+            $entity->setType($type);
+        }
+
+        if ($this->shouldHydrate($request, 'o:content')) {
+            $options = $request->getValue('o:content');
+            $entity->setContent($options);
+        }
+
+    }
+
+    public function validateRequest(Request $request, ErrorStore $errorStore): void
+    {
+        $data = $request->getContent();
+        if (array_key_exists('o:name', $data)) {
+            $this->validateName($data['o:name'], $errorStore);
+        }
+    }
+
+    public function validateEntity(EntityInterface $entity, ErrorStore $errorStore): void
+    {
+        $name = $entity->getName();
+        $this->validateName($name, $errorStore);
+        if (!$this->isUnique($entity, ['name' => $name])) {
+            $errorStore->addError('o:name', new Message(
+                'The name "%s" is already taken.', // @translate
+                $name
+            ));
+        }
+    }
+
+    /**
+     * Validate a name.
+     *
+     * @param string $name
+     * @param ErrorStore $errorStore
+     * @return bool
+     */
+    protected function validateName($name, ErrorStore $errorStore): bool
+    {
+
+        $result = true;
+        $sanitized = $this->sanitizeLightString($name);
+        if (is_string($name) && $sanitized !== '') {
+            $name = $sanitized;
+            $sanitized = $this->sanitizeString($sanitized);
+            if ($name !== $sanitized) {
+                $errorStore->addError('o:name', new Message(
+                    'The name "%s" contains forbidden characters.', // @translate
+                    $name
+                ));
+                $result = false;
+            }
+            if (preg_match('~^[\d]+$~', $name)) {
+                $errorStore->addError('o:name', 'A name can’t contain only numbers.'); // @translate
+                $result = false;
+            }
+            $reserved = [
+                'admin', 'item'
+            ];
+            if (in_array(strtolower($name), $reserved)) {
+                $errorStore->addError('o:name', 'A name cannot be a reserved word.'); // @translate
+                $result = false;
+            }
+        } else {
+            $errorStore->addError('o:name', 'A name cannot be empty.'); // @translate
+            $result = false;
+        }
+        return $result;
+    }
+
+    /**
+     * Returns a sanitized string.
+     *
+     * @param string $string The string to sanitize.
+     * @return string The sanitized string.
+     */
+    protected function sanitizeString($string): string
+    {
+        // Quote is allowed.
+        $string = strip_tags((string) $string);
+        // The first character is a space and "a0" is a no-break space.
+        $string = trim($string, " /\\?<>:*%|\"`&;\u{a0}\t\n\r");
+        $string = preg_replace('/[\(\{]/', '[', $string);
+        $string = preg_replace('/[\)\}]/', ']', $string);
+        $string = preg_replace('/[[:cntrl:]\/\\\?<>\*\%\|\"`\&\;#+\^\$\s]/', ' ', $string);
+        return trim(preg_replace('/\s+/', ' ', $string));
+    }
+
+    /**
+     * Returns a light sanitized string.
+     *
+     * @param string $string The string to sanitize.
+     * @return string The sanitized string.
+     */
+    protected function sanitizeLightString($string): string
+    {
+        return trim(preg_replace('/\s+/', ' ', (string) $string));
+    }
+
+}

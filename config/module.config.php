@@ -32,6 +32,7 @@ return [
     'api_adapters' => [
         'invokables' => [
             'browses' => Api\Adapter\BrowsesAdapter::class,
+            'myroutes' => Api\Adapter\MyroutesAdapter::class,
         ],
     ],
     'entity_manager' => [
@@ -70,12 +71,15 @@ return [
         'factories' => [
             'SiteAddon\Controller\Admin\Settings' => Service\Controller\Admin\SettingsControllerFactory::class,
             'SiteAddon\Controller\Admin\Browses' => Service\Controller\Admin\BrowsesControllerFactory::class,
+            'SiteAddon\Controller\Admin\Myroutes' => Service\Controller\Admin\MyroutesControllerFactory::class,
             Controller\Site\BrowseController::class => Service\Controller\Site\BrowseControllerFactory::class,
+            Controller\Site\RedirectorController::class => Service\Controller\Site\RedirectorControllerFactory::class,
         ],
     ],
     'form_elements' => [
         'factories' => [
             Form\BrowseForm::class => Service\Form\FormFactory::class,
+            Form\MyroutesForm::class => Service\Form\FormFactory::class,
         ],
     ],
     'translator' => [
@@ -99,9 +103,55 @@ return [
                 'label' => 'Site Additions', // @translate
                 'route' => 'admin/site-addon/default',
                 'class' => 'fa-passport',
-                'resource' => 'SiteAddon\Controller\Admin\Browses',
-                'controller' => 'browses',
+                'resource' => 'SiteAddon\Controller\Admin\Myroutes',
+                'controller' => 'myroutes',
                 'pages' => [
+                    [
+                        'label' => 'My Routes', // @translate
+                        'route' => 'admin/site-addon/default',
+                        'controller' => 'myroutes',
+                        'action' => 'browse',
+                        'class' => 'o-icon-items',
+                        'resource' => 'SiteAddon\Controller\Admin\Myroutes',
+                        'pages' => [
+                            [
+                                'route' => 'admin/site-addon/default',
+                                'controller' => 'myroutes',
+                                'action' => 'browse',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/site-addon/default',
+                                'controller' => 'myroutes',
+                                'action' => 'add',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/site-addon/id',
+                                'controller' => 'myroutes',
+                                'action' => 'edit',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/site-addon/id',
+                                'controller' => 'myroutes',
+                                'action' => 'delete',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/site-addon/id',
+                                'controller' => 'myroutes',
+                                'action' => 'configure-reader',
+                                'visible' => false,
+                            ],
+                            [
+                                'route' => 'admin/site-addon/id',
+                                'controller' => 'myroutes',
+                                'action' => 'configure-processor',
+                                'visible' => false,
+                            ],
+                        ],
+                    ],
                     [
                         'label' => 'Browses', // @translate
                         'route' => 'admin/site-addon/default',
@@ -196,7 +246,7 @@ return [
                                 'options' => [
                                     'route' => '/:controller[/:action]',
                                     'constraints' => [
-                                        'controller' => 'settings|schemas|browses',
+                                        'controller' => 'settings|myroutes|schemas|browses',
                                         'action' => '[a-zA-Z][a-zA-Z0-9_-]*'
                                     ],
                                     // 'defaults' => [
@@ -209,7 +259,7 @@ return [
                                 'options' => [
                                     'route' => '/:controller/:id[/:action]',
                                     'constraints' => [
-                                        'controller' => 'settings|schemas|browses',
+                                        'controller' => 'settings|myroutes|schemas|browses',
                                         'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
                                         'id' => '\d+',
                                     ],
@@ -223,7 +273,7 @@ return [
                                 'options' => [
                                     'route' => '/:controller/:action/:name',
                                     'constraints' => [
-                                        'controller' => 'settings|schemas|browses',
+                                        'controller' => 'settings|myroutes|schemas|browses',
                                         'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
                                         'name' => '[.a-zA-Z0-9_-]*',
                                     ],
@@ -236,27 +286,27 @@ return [
                     ],
                 ],
             ],
-            'site' => [
-                'child_routes' => [
-                    'site-addon-browse' => [
-                        'type' => 'Segment',
-                        'options' => [
-                            'route' => '/browse[/:action][/:name]',
-                            'constraints' => [
-                                'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
-                                'name' => '[a-zA-Z][a-zA-Z0-9_-]*',
-                            ],
-                            'defaults' => [
-                                '__NAMESPACE__' => 'SiteAddon\Controller\Site',
-                                '__CONTROLLER__' => 'SiteAddon',
-                                'controller' => Controller\Site\BrowseController::class,
-                                'action' => 'index',
-                            ],
-                        ],
-                        'may_terminate' => true,
-                    ],
-                ],
-            ],
+            // 'site' => [
+            //     'child_routes' => [
+            //         'site-addon-browse' => [
+            //             'type' => 'Segment',
+            //             'options' => [
+            //                 'route' => '/browse[/:action][/:name]',
+            //                 'constraints' => [
+            //                     'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+            //                     'name' => '[a-zA-Z][a-zA-Z0-9_-]*',
+            //                 ],
+            //                 'defaults' => [
+            //                     '__NAMESPACE__' => 'SiteAddon\Controller\Site',
+            //                     '__CONTROLLER__' => 'SiteAddonBrowse',
+            //                     'controller' => Controller\Site\BrowseController::class,
+            //                     'action' => 'index',
+            //                 ],
+            //             ],
+            //             'may_terminate' => true,
+            //         ],
+            //     ],
+            // ],
         ],
     ],
     // Don't edit these options here: copy this key in your own omeka config/local.config.php
@@ -273,13 +323,10 @@ return [
             'siteaddon_cache_ttl' => 3600,
             'siteaddon_cache_queries_ttl' => 3600,
             'siteaddon_cache_life_time' => 3600,
-            // 'siteaddon_cache_driver' => 'files',
-            // 'siteaddon_cache_namespace' => 'app_cache',
-            'siteaddon_cache_driver' => 'redis',
-            'siteaddon_cache_namespace' => 'redis://127.0.0.1:6379',
-            // 'siteaddon_cache_namespace' => 'memcached://127.0.0.1:11211',
-            'siteaddon_cache_queries_driver' => 'redis',
-            'siteaddon_cache_queries_namespace' => 'redis://127.0.0.1:6379',
+            'siteaddon_cache_driver' => 'disabled',
+            'siteaddon_cache_namespace' => '',
+            'siteaddon_cache_queries_driver' => 'disabled',
+            'siteaddon_cache_queries_namespace' => '',
             'siteaddon_cache_timeout_cleaner' => 0,
             'siteaddon_cache_last_cleaned' => 0,
             'siteaddon_cache_excluded' => '/admin
@@ -299,6 +346,11 @@ return [
             'siteaddon_skiplink_pageby' => 'ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ',
             
         ],
+        'route_types' => [
+            'browses' => 'Route for Browses', // @translate
+            'redirectbyprop' => 'Route for redirect by property', // @translate
+            'redirecturl' => 'Route for redirect by URL', // @translate
+        ],
         'browse_types' => [
             'default' => 'General Items list with metadata', // @translate
             'values' => 'List of values', // @translate
@@ -310,6 +362,7 @@ return [
             'desc' => 'Descending', // @translate
         ],
         'cache_drive' => [
+            'disabled' => 'Disabled', // @translate
             'files' => 'Local files', // @translate
             'redis' => 'Redis server', // @translate
             'memcached' => 'Memcached server', // @translate

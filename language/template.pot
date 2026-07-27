@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-24 10:53+0300\n"
+"POT-Creation-Date: 2026-07-27 20:27+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,6 +21,7 @@ msgstr ""
 msgid "[Missing Browse]"
 msgstr ""
 
+#: view/browses/bots/common/skiplinks.phtml:40
 #: view/browses/common/skiplinks.phtml:40
 msgid "[OTHER]"
 msgstr ""
@@ -46,6 +47,7 @@ msgid "Are you sure you would like to delete the selected roles?"
 msgstr ""
 
 #: view/site-addon/admin/browses/browse.phtml:33
+#: view/site-addon/admin/myroutes/browse.phtml:33
 #: view/site-addon/admin/settings/backuping.phtml:14
 #: view/site-addon/admin/settings/backups.phtml:15
 #: view/site-addon/admin/settings/edit.phtml:32
@@ -55,20 +57,25 @@ msgid "Site Additions"
 msgstr ""
 
 #: view/site-addon/admin/browses/browse.phtml:65
+#: view/site-addon/admin/myroutes/browse.phtml:65
 msgid "There are no browses."
 msgstr ""
 
 #: view/site-addon/admin/browses/browse.phtml:95
 #: view/site-addon/admin/browses/browse.phtml:96
+#: view/site-addon/admin/myroutes/browse.phtml:95
+#: view/site-addon/admin/myroutes/browse.phtml:96
 msgid "Edit name"
 msgstr ""
 
 #: view/site-addon/admin/browses/show-details.phtml:16
 #: view/site-addon/admin/browses/show.phtml:31
+#: view/site-addon/admin/myroutes/show-details.phtml:16
 msgid "Internal id"
 msgstr ""
 
 #: view/site-addon/admin/browses/show-details.phtml:31
+#: view/site-addon/admin/myroutes/show-details.phtml:31
 msgid "Content"
 msgstr ""
 
@@ -133,6 +140,27 @@ msgstr ""
 
 #: view/site-addon/admin/import/upload.phtml:6
 msgid "Upload new file"
+msgstr ""
+
+#: view/site-addon/admin/myroutes/add.phtml:15
+#: view/site-addon/admin/myroutes/browse.phtml:33
+#: view/site-addon/admin/myroutes/edit.phtml:15
+msgid "My Routes"
+msgstr ""
+
+#: view/site-addon/admin/myroutes/batch-delete-confirm.phtml:12
+#: view/site-addon/admin/myroutes/delete-confirm.phtml:7
+msgid "Delete route"
+msgstr ""
+
+#: view/site-addon/admin/myroutes/batch-delete-confirm.phtml:13
+#: view/site-addon/admin/myroutes/delete-confirm.phtml:8
+msgid "Are you sure you would like to delete the selected route?"
+msgstr ""
+
+#: view/site-addon/admin/myroutes/browse.phtml:80
+#: view/site-addon/admin/myroutes/show-details.phtml:26
+msgid "State"
 msgstr ""
 
 #: view/site-addon/admin/settings/backuping.phtml:14
@@ -353,40 +381,56 @@ msgstr ""
 msgid "Browse successfully deleted."
 msgstr ""
 
-#: src/TraitModule.php:114 src/TraitModule.php:399
+#: src/Controller/Admin/MyroutesController.php:89
+msgid "My Route successfully created."
+msgstr ""
+
+#: src/Controller/Admin/MyroutesController.php:141
+msgid "My Route successfully update."
+msgstr ""
+
+#: src/Controller/Admin/MyroutesController.php:165
+msgid "My Route "
+msgstr ""
+
+#: src/Controller/Admin/MyroutesController.php:183
+msgid "My Route successfully deleted."
+msgstr ""
+
+#: src/TraitModule.php:142 src/TraitModule.php:427
 msgid "This module requires the module \"{module}\"."
 msgstr ""
 
-#: src/TraitModule.php:119
+#: src/TraitModule.php:147
 msgid "This module requires modules \"{modules}\"."
 msgstr ""
 
-#: src/TraitModule.php:129
+#: src/TraitModule.php:157
 msgid ""
 "This module cannot install its tables, because they exist already. Try to "
 "remove them first."
 msgstr ""
 
-#: src/TraitModule.php:307
+#: src/TraitModule.php:335
 msgid "The module removed tables \"{tables}\" from a previous broken install."
 msgstr ""
 
-#: src/TraitModule.php:394
+#: src/TraitModule.php:422
 msgid ""
 "This module requires the module \"{module}\", version {version} or above."
 msgstr ""
 
-#: src/TraitModule.php:507
+#: src/TraitModule.php:535
 msgid ""
 "The module \"{module}\" was automatically deactivated because the "
 "dependencies are unavailable."
 msgstr ""
 
-#: src/TraitModule.php:526
+#: src/TraitModule.php:554
 msgid "The directory \"{path}\" is not writeable."
 msgstr ""
 
-#: src/TraitModule.php:537
+#: src/TraitModule.php:565
 msgid "The directory \"{path}\" is not writeable: {error}."
 msgstr ""
 
@@ -399,6 +443,7 @@ msgid "Select roles…"
 msgstr ""
 
 #: src/Form/SchemaForm.php:75 src/Form/BrowseForm.php:56
+#: src/Form/MyroutesForm.php:43
 msgid "Select this if you want contract to be active."
 msgstr ""
 
@@ -406,61 +451,99 @@ msgstr ""
 msgid "Required inputs"
 msgstr ""
 
-#: src/Form/BrowseForm.php:95
+#: src/Form/BrowseForm.php:95 src/Form/MyroutesForm.php:80
 msgid "Select property for browse it values."
 msgstr ""
 
+#: src/Form/MyroutesForm.php:94
+msgid "Patern"
+msgstr ""
+
 #: src/Api/Adapter/BrowsesAdapter.php:235
+#: src/Api/Adapter/MyroutesAdapter.php:117
 #, php-format
 msgid "The name \"%s\" is already taken."
 msgstr ""
 
 #: src/Api/Adapter/BrowsesAdapter.php:258
+#: src/Api/Adapter/MyroutesAdapter.php:140
 #, php-format
 msgid "The name \"%s\" contains forbidden characters."
 msgstr ""
 
 #: src/Api/Adapter/BrowsesAdapter.php:264
+#: src/Api/Adapter/MyroutesAdapter.php:146
 msgid "A name can’t contain only numbers."
 msgstr ""
 
 #: src/Api/Adapter/BrowsesAdapter.php:271
+#: src/Api/Adapter/MyroutesAdapter.php:153
 msgid "A name cannot be a reserved word."
 msgstr ""
 
 #: src/Api/Adapter/BrowsesAdapter.php:275
+#: src/Api/Adapter/MyroutesAdapter.php:157
 msgid "A name cannot be empty."
 msgstr ""
 
-#: config/module.config.php:152
+#: src/Api/Representation/MyroutesRepresentation.php:79
+msgid "Enabled"
+msgstr ""
+
+#: src/Api/Representation/MyroutesRepresentation.php:81
+msgid "Enabled but no active"
+msgstr ""
+
+#: src/Api/Representation/MyroutesRepresentation.php:83
+msgid "Active but disabled"
+msgstr ""
+
+#: src/Api/Representation/MyroutesRepresentation.php:85
+#: config/module.config.php:365
+msgid "Disabled"
+msgstr ""
+
+#: config/module.config.php:202
 msgid "Schema"
 msgstr ""
 
-#: config/module.config.php:303
+#: config/module.config.php:350
+msgid "Route for Browses"
+msgstr ""
+
+#: config/module.config.php:351
+msgid "Route for redirect by property"
+msgstr ""
+
+#: config/module.config.php:352
+msgid "Route for redirect by URL"
+msgstr ""
+
+#: config/module.config.php:355
 msgid "General Items list with metadata"
 msgstr ""
 
-#: config/module.config.php:304
+#: config/module.config.php:356
 msgid "List of values"
 msgstr ""
 
-#: config/module.config.php:305
+#: config/module.config.php:357
 msgid "List of values V2"
 msgstr ""
 
-#: config/module.config.php:313
+#: config/module.config.php:366
 msgid "Local files"
 msgstr ""
 
-#: config/module.config.php:314
+#: config/module.config.php:367
 msgid "Redis server"
 msgstr ""
 
-#: config/module.config.php:315
+#: config/module.config.php:368
 msgid "Memcached server"
 msgstr ""
 
-#: config/module.config.php:316
+#: config/module.config.php:369
 msgid "APC User Cache for PHP"
 msgstr ""
 

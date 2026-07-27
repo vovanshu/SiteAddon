@@ -74,4 +74,62 @@ trait TraitGeneral
 
     }
 
+    public function getCustomConfigsVal($key, $child = Null)
+    {
+
+        $file = OMEKA_PATH . '/config/custom.config.php';
+        $config = [];
+        if(file_exists($file)){
+            if(function_exists('opcache_invalidate')){
+                opcache_invalidate($file, true);    
+            }
+            $config = (include $file);
+        }
+        $rc = False;
+        if(!empty($config) && !empty($config[$this->moduleName][$key])){
+            $rc = $config[$this->moduleName][$key];
+            if(!empty($child) && !empty($config[$this->moduleName][$key][$child])){
+                $rc = $config[$this->moduleName][$key][$child]; 
+            }else{
+                $rc = False;
+            }
+
+        }
+        return $rc;
+
+    }
+
+
+    private function setCustomConfigsVal($key, $child = Null, $val = Null)
+    {
+
+        $file = OMEKA_PATH . '/config/custom.config.php';
+        $config = file_exists($file) ? include $file : [];
+
+        if(!empty($val)){
+            if(!empty($child)){
+                $config[$this->moduleName][$key][$child] = $val;
+            }else{
+                $config[$this->moduleName][$key] = $val;
+            }
+        }else{
+            if(!empty($child)){
+                if(isset($config[$this->moduleName][$key][$child])){
+                    unset($config[$this->moduleName][$key][$child]);
+                }
+            }
+            if(isset($config[$this->moduleName][$key]) && empty($config[$this->moduleName][$key])){
+                unset($config[$this->moduleName][$key]);
+            }
+        }
+
+        if(isset($config[$this->moduleName]) && empty($config[$this->moduleName])){
+            unset($config[$this->moduleName]);
+        }
+
+        $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
+        file_put_contents($file, $content);
+
+    }
+
 }

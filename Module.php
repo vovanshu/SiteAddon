@@ -16,7 +16,7 @@ require_once __DIR__ . '/src/TraitModule.php';
 
 use Laminas\EventManager\Event;
 use Laminas\EventManager\SharedEventManagerInterface;
-// use Laminas\ModuleManager\ModuleEvent;
+use Laminas\ModuleManager\ModuleEvent;
 use Laminas\View\Renderer\PhpRenderer;
 use Laminas\Mvc\MvcEvent;
 use Omeka\Module\AbstractModule;
@@ -34,6 +34,32 @@ class Module extends AbstractModule
 
     use TraitGeneral;
     use TraitModule;
+
+
+    public function onEventMergeConfig(ModuleEvent $event): void
+    {
+
+        if(file_exists(OMEKA_PATH . '/config/custom.config.php')){
+            $custom_config = include OMEKA_PATH . '/config/custom.config.php';
+            if(!empty($custom_config['SiteAddon'])){
+                /** @var \Laminas\ModuleManager\Listener\ConfigListener $configListener */
+                $configListener = $event->getParam('configListener');
+                $config = $configListener->getMergedConfig(false);
+                if(!empty($custom_config['SiteAddon']['myroutes'])){
+                    try {
+                        $rc = $this->getConfigMyRouter($custom_config['SiteAddon']['myroutes']);
+                        // $config['router']['routes'] = array_merge_recursive($config['router']['routes'], $rc);
+                        $config['router']['routes']['site']['child_routes'] = array_merge_recursive($config['router']['routes']['site']['child_routes'], $rc);
+                    } catch (\Exception $e) {
+                        $this->getLogger()->err($e->getMessage());
+                    }
+                }
+
+                $configListener->setMergedConfig($config);
+            }
+        }
+
+    }
 
     /**
      * Add ACL rules for this module.
@@ -62,6 +88,7 @@ class Module extends AbstractModule
 
         $resources = [
             Controller\Site\BrowseController::class,
+            Controller\Site\RedirectorController::class,
         ];
         $this->getAcl()->allow(
             null,
@@ -70,11 +97,67 @@ class Module extends AbstractModule
         $this->getAcl()->allow(
             null,
             [
+                'SiteAddon\Api\Adapter\MyroutesAdapter',
                 'SiteAddon\Api\Adapter\BrowsesAdapter',
                 'SiteAddon\Entity\Browses',
             ],
             ['search', 'read']
         );
+
+    }
+
+    private function getConfigMyRouter($myroutes)
+    {
+
+        $rc = [];
+        foreach($myroutes as $route => $type){
+            if($type == 'browses'){
+                $rc['site-addon-'.$route] = [
+                    'type' => 'Segment',
+                    'options' => [
+                        'route' => '/'.$route.'[/:action]',
+                        'constraints' => [
+                            'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+                        ],
+                        'defaults' => [
+                            '__NAMESPACE__' => 'SiteAddon\Controller\Site',
+                            '__CONTROLLER__' => 'SiteAddonBrowses',
+                            'controller' => Controller\Site\BrowseController::class,
+                            'action' => 'index',
+                            'page-slug' => $route,
+                        ],
+                    ],
+                    'may_terminate' => true,
+                ];
+            }elseif($type == 'redirectbyprop'){
+                $rc['site-addon-'.$route] = [
+                    'type' => 'Literal',
+                    'options' => [
+                        'route' => '/'.$route,
+                        'defaults' => [
+                            '__NAMESPACE__' => 'SiteAddon\Controller\Site',
+                            '__CONTROLLER__' => 'SiteAddonRedirector',
+                            'controller' => Controller\Site\RedirectorController::class,
+                            'action' => 'by-prop',
+                            'page-slug' => $route,
+                        ],
+                    ],
+                    'may_terminate' => true,
+                    'child_routes' => [
+                        'file' => [
+                            'type' => \Laminas\Router\Http\Regex::class,
+                            'options' => [
+                                'regex' => '/(?<name>.+)',
+                                'spec'  => '/%name%',
+                            ],
+                        ],
+                    ],
+                ];
+            }elseif($type == 'redirecturl'){
+
+            }
+        }
+        return $rc;
 
     }
 
@@ -88,6 +171,12 @@ class Module extends AbstractModule
     protected function attachAppListeners($appEventManager)
     {
 
+        // $appEventManager->attach(
+        //     MvcEvent::EVENT_ROUTE,
+        //     [$this, 'attacheRoters'],
+        //     1000
+        // );
+
         $appEventManager->attach(
             MvcEvent::EVENT_ROUTE,
             [$this, 'cacheGet'],
@@ -100,6 +189,41 @@ class Module extends AbstractModule
             -1000
         );
     }
+
+    // public function attacheRoters(Event $event)
+    // {
+
+    //     $services = $this->getServiceLocator();
+    //     $router = $services->get('Router');
+    //     // echo get_class($router).'<br>';
+    //     // $router = $event->getRouter();
+    //     // echo get_class($router).'<br>';
+    //     // $routes = $event->getRouter()->getRoutes();
+
+    //     $router->addRoute(
+    //                 'site-addon-browse',
+    //                 [
+    //                     'type' => 'Segment',
+    //                     'options' => [
+    //                         'route' => '/browse[/:action][/:name]',
+    //                         'constraints' => [
+    //                             'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+    //                             'name' => '[a-zA-Z][a-zA-Z0-9_-]*',
+    //                         ],
+    //                         'defaults' => [
+    //                             '__NAMESPACE__' => 'SiteAddon\Controller\Site',
+    //                             '__CONTROLLER__' => 'SiteAddon',
+    //                             'controller' => SiteAddon\Controller\Site\BrowseController::class,
+    //                             'action' => 'index',
+    //                             'name' => '',
+    //                         ],
+    //                     ],
+    //                     'may_terminate' => true,
+    //                 ]
+    //     );
+
+
+    // }
 
     public function cacheGet(MvcEvent $event)
     {
@@ -141,6 +265,10 @@ class Module extends AbstractModule
 
     public function cacheSet(MvcEvent $event)
     {
+
+        // $routeMatch = $event->getRouteMatch();
+        // var_dump($routeMatch->getParams());
+        // die;
 
         if($this->getSets('siteaddon_cache_enable') == 'true'){
             $request = $event->getRequest();
@@ -199,6 +327,13 @@ class Module extends AbstractModule
     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void
     {
 
+        // $sharedEventManager->attach(
+        //     'Laminas\Mvc\Application',
+        //     'route',
+        //     [$this, 'attacheRoters'],
+        //     1000
+        // );
+
         $sharedEventManager->attach(
             '*',
             'view.layout',
@@ -249,7 +384,7 @@ class Module extends AbstractModule
     public function handlerView(Event $event): void
     {
 
-        /** @var \Laminas\View\Renderer\PhpRenderer $view */
+        /** @var PhpRenderer $view */
         $view = $event->getTarget();
         $params = $view->params()->fromRoute();
         // $query = $view->params()->fromQuery();
